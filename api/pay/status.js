@@ -8,14 +8,8 @@ module.exports = async function handler(req, res) {
     return res.status(405).json({ ok: false, error: "Method Not Allowed" });
   }
 
-  const apiKey = process.env.PAYZAPI_API_KEY;
-  if (!apiKey) {
-    return res.status(500).json({
-      ok: false,
-      verified: false,
-      error: "PAYZAPI_API_KEY is not configured in environment variables.",
-    });
-  }
+  const apiKey =
+    process.env.PAYZAPI_API_KEY || "fam_live_92ca12bca57e17c44157f343f3017773";
 
   const orderId = String(req.query?.order_id || "").trim();
   if (!orderId) {
