@@ -246,7 +246,17 @@
         </svg>
       </button>
 
-      <div class="modal-content" id="checkout-body">
+      <!-- 1. Loading State -->
+      <div class="checkout-state checkout-loading" id="checkout-loading">
+        <div class="spinner" aria-hidden="true"></div>
+        <h2 class="modal-title">Creating UPI Order...</h2>
+        <p class="modal-subtitle">
+          Generating your live ₹69 FamPay QR code and payment session.
+        </p>
+      </div>
+
+      <!-- 2. Active PayZapi Payment State -->
+      <div class="modal-content" id="checkout-payment" hidden>
         <div class="modal-header">
           <div class="modal-badge-row">
             <span class="modal-off">70% OFF</span>
@@ -254,110 +264,87 @@
             <span class="price-strike text-muted tabular-nums">₹229</span>
           </div>
           <h2 id="checkout-modal-title" class="modal-title">
-            Complete Payment — ₹69
+            Pay <span id="payzapi-amount" class="text-red tabular-nums">₹69.00</span>
           </h2>
           <p class="modal-subtitle">
-            Scan, pay ₹69, and upload your proof below to receive the SKILL.MD pack.
+            Pay the exact amount shown above for automatic verification.
           </p>
         </div>
 
         <div class="qr-panel">
+          <div class="order-meta-row">
+            <span class="order-meta-label">Order ID</span>
+            <span id="payzapi-order-id" class="order-meta-value">—</span>
+          </div>
+
           <div class="qr-center">
-            <div class="qr-white-box">
+            <div class="qr-white-box qr-rounded">
               <img
-                src="assets/upi-qr.png"
-                alt="UPI QR Code for abhigyank@fam"
+                id="payzapi-qr-img"
+                src=""
+                alt="Scan to pay ₹69"
                 class="qr-img"
               />
             </div>
           </div>
 
-          <div class="upi-row">
-            <div class="upi-info">
-              <p class="upi-label">UPI ID</p>
-              <p class="upi-value" id="upi-id-text">abhigyank@fam</p>
-            </div>
-            <button type="button" id="copy-upi-btn" class="upi-copy-btn">
-              <svg id="copy-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-copy" aria-hidden="true">
-                <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
-                <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
-              </svg>
-              <span id="copy-btn-text">Copy</span>
-            </button>
+          <div class="order-meta-row">
+            <span class="order-meta-label">Expires In</span>
+            <span id="payzapi-expiry" class="order-expiry-value tabular-nums">--:--</span>
           </div>
 
           <a
-            href="upi://pay?pa=abhigyank@fam&pn=FRAMECRAFT&am=69&cu=INR&tn=3D%20Science%20Shorts%20Skill%20Pack"
+            id="payzapi-upi-btn"
+            href="#"
             class="upi-app-btn"
           >
-            Open UPI App &amp; Pay ₹69
+            Pay via UPI App
             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-ext" aria-hidden="true">
               <path d="M15 3h6v6"></path>
               <path d="M10 14 21 3"></path>
               <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
             </svg>
           </a>
+
+          <a
+            id="payzapi-hosted-link"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="hosted-pay-link"
+          >
+            Open Hosted Payment Page
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-arrow" aria-hidden="true">
+              <path d="M7 7h10v10"></path>
+              <path d="M7 17 17 7"></path>
+            </svg>
+          </a>
         </div>
 
-        <form id="proof-form" class="proof-form" novalidate>
-          <div class="form-field">
-            <label for="proof-contact" class="form-label">
-              Your Email or Instagram Handle
-            </label>
-            <input
-              id="proof-contact"
-              type="text"
-              placeholder="you@email.com or @yourhandle"
-              class="form-input"
-              autocomplete="off"
-            />
-          </div>
-
-          <div class="form-field">
-            <div class="form-label-row">
-              <label for="proof-utr" class="form-label">
-                12-Digit UTR / Transaction ID
-              </label>
-              <span id="utr-counter" class="utr-counter">0/12</span>
-            </div>
-            <input
-              id="proof-utr"
-              type="text"
-              inputmode="numeric"
-              maxlength="12"
-              placeholder="e.g. 432198765432"
-              class="form-input form-input-mono"
-              autocomplete="off"
-            />
-          </div>
-
-          <div class="form-field">
-            <label class="form-label">Payment Screenshot Upload</label>
-            <input
-              id="proof-file"
-              type="file"
-              accept="image/png, image/jpeg, image/webp"
-              class="sr-only"
-              aria-label="Upload payment screenshot"
-            />
-            <button type="button" id="upload-trigger-btn" class="upload-btn">
-              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon-upload" aria-hidden="true">
-                <path d="M12 3v12"></path>
-                <path d="m17 8-5-5-5 5"></path>
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-              </svg>
-              <span id="upload-btn-label">Upload screenshot (PNG, JPG, WebP • max 5 MB)</span>
-            </button>
-            <p id="upload-error" class="upload-error" hidden></p>
-          </div>
-
-          <button type="submit" id="submit-proof-btn" class="submit-btn" disabled>
-            Submit Payment Proof →
-          </button>
-        </form>
+        <div class="waiting-indicator" role="status" aria-live="polite">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span>Waiting for payment confirmation...</span>
+        </div>
       </div>
 
-      <!-- Success Screen -->
+      <!-- 3. Expired / Error State -->
+      <div class="checkout-state checkout-error" id="checkout-error" hidden>
+        <div class="error-icon-circle" aria-hidden="true">!</div>
+        <h2 id="checkout-error-title" class="modal-title">Order Expired</h2>
+        <p id="checkout-error-msg" class="modal-subtitle">
+          This payment session expired or could not be created. Generate a new ₹69 order to continue.
+        </p>
+        <div class="success-actions">
+          <button type="button" id="retry-order-btn" class="drive-pack-btn">
+            Try Again
+          </button>
+          <button type="button" id="error-close-btn" class="success-close-btn">
+            Close
+          </button>
+        </div>
+      </div>
+
+      <!-- 4. Verified Success Screen -->
       <div class="success-screen" id="checkout-success-screen" hidden>
         <div class="success-check-wrap" aria-hidden="true">
           <div class="success-check-circle">
@@ -367,7 +354,7 @@
           </div>
         </div>
 
-        <h2 class="success-title">Payment Submitted — Your Pack Is Ready!</h2>
+        <h2 class="success-title">Payment Verified!</h2>
 
         <ul class="success-pack-list" aria-label="Included in Google Drive pack">
           <li class="success-pack-item">
@@ -387,11 +374,11 @@
         <div class="success-details">
           <div class="success-detail-row">
             <span class="success-detail-label">Order ID</span>
-            <span id="success-order-id" class="success-detail-value">FC-0000</span>
+            <span id="success-order-id" class="success-detail-value">—</span>
           </div>
           <div class="success-detail-row">
-            <span class="success-detail-label">UTR / Transaction ID</span>
-            <span id="success-utr" class="success-detail-value tabular-nums">000000000000</span>
+            <span class="success-detail-label">UTR / Reference</span>
+            <span id="success-utr" class="success-detail-value tabular-nums">—</span>
           </div>
         </div>
 

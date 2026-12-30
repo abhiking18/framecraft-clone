@@ -5,7 +5,6 @@ const { URL } = require("node:url");
 
 const ROOT_DIR = __dirname;
 
-// Load .env into process.env (server-side only)
 function loadEnv() {
   const envPath = path.join(ROOT_DIR, ".env");
   if (!fs.existsSync(envPath)) return;
@@ -30,15 +29,14 @@ function loadEnv() {
 loadEnv();
 
 const PORT = Number(process.env.PORT) || 3000;
-const FAMAPP_API_KEY = process.env.FAMAPP_API_KEY || "";
-const FAMAPP_API_BASE_URL = (
-  process.env.FAMAPP_API_BASE_URL || "https://famapp.nobelots.cv"
+const PAYZAPI_API_KEY = process.env.PAYZAPI_API_KEY || "";
+const PAYZAPI_BASE_URL = (
+  process.env.PAYZAPI_BASE_URL || "https://payzapi.in/api/v1"
 ).replace(/\/+$/, "");
-const FAMAPP_CREATE_PATH = process.env.FAMAPP_CREATE_PATH || "/api/invoices";
-const FAMAPP_STATUS_PATH =
-  process.env.FAMAPP_STATUS_PATH || "/api/invoices/{orderId}";
-const FAMAPP_CANCEL_PATH =
-  process.env.FAMAPP_CANCEL_PATH || "/api/invoices/{orderId}/cancel";
+const PRODUCT_AMOUNT = Number(process.env.PRODUCT_AMOUNT) || 69;
+const DRIVE_PACK_URL =
+  process.env.DRIVE_PACK_URL ||
+  "https://drive.google.com/drive/folders/1DqZUKFppyFybNnCZoedPv1bFt3cSe20b";
 
 const MIME_TYPES = {
   ".html": "text/html; charset=utf-8",
@@ -58,75 +56,47 @@ const ALLOWED_STATIC_FILES = new Set([
   "/styles.css",
   "/app.js",
   "/assets/hero-banner.png",
-  "/assets/upi-qr.png",
   "/videos/sample-1.mp4",
   "/videos/sample-2.mp4",
   "/videos/sample-3.mp4",
 ]);
 
 function sendJson(res, statusCode, payload) {
-  const body = JSON.stringify(payload);
   res.writeHead(statusCode, {
     "Content-Type": "application/json; charset=utf-8",
     "Cache-Control": "no-store",
   });
-  res.end(body);
+  res.end(JSON.stringify(payload));
 }
 
-function readJsonBody(req) {
-  return new Promise((resolve, reject) => {
-    let raw = "";
-    req.on("data", (chunk) => {
-      raw += chunk;
-      if (raw.length > 1024 * 64) {
-        reject(new Error("Payload too large"));
-        req.destroy();
-      }
-    });
-    req.on("end", () => {
-      if (!raw) return resolve({});
-      try {
-        resolve(JSON.parse(raw));
-      } catch {
-        reject(new Error("Invalid JSON body"));
-      }
-    });
-    req.on("error", reject);
-  });
-}
-
-async function callFamApp(method, endpointPath, bodyObj) {
-  if (!FAMAPP_API_KEY) {
+async function fetchPayZapi(endpointPath) {
+  if (!PAYZAPI_API_KEY) {
     return {
       ok: false,
       status: 500,
-      data: { error: "FAMAPP_API_KEY is not configured on the server." },
+      data: { ok: false, error: "PAYZAPI_API_KEY is not configured on the server." },
     };
   }
 
-  const targetUrl = `${FAMAPP_API_BASE_URL}${endpointPath}`;
-  const headers = {
-    "x-api-key": FAMAPP_API_KEY,
-    Accept: "application/json",
-  };
-  const options = { method, headers };
+  const targetUrl = `${PAYZAPI_BASE_URL}${endpointPath}`;
+  const response = await fetch(targetUrl, {
+    method: "GET",
+    headers: {
+      "x-api-key": PAYZAPI_API_KEY,
+      Accept: "application/json",
+    },
+  });
 
-  if (bodyObj !== undefined) {
-    headers["Content-Type"] = "application/json";
-    options.body = JSON.stringify(bodyObj);
-  }
-
-  const response = await fetch(targetUrl, options);
   const text = await response.text();
   let parsed = {};
   try {
     parsed = text ? JSON.parse(text) : {};
   } catch {
-    parsed = { message: text };
+    parsed = { ok: false, error: text || "Invalid JSON from PayZapi" };
   }
 
   return {
-    ok: response.ok,
+    ok: response.ok && parsed.ok !== false,
     status: response.status,
     data: parsed,
   };
@@ -179,110 +149,115 @@ function serveStaticFile(req, res, pathname) {
 
 const server = http.createServer(async (req, res) => {
   try {
-    const parsedUrl = new URL(req.url, `http://${req.headers.host || "localhost"}`);
+    const parsedUrl = new URL(
+      req.url,
+      `http://${req.headers.host || "localhost"}`
+    );
     const pathname = parsedUrl.pathname;
 
-    // 1. Create ₹69 order via FamApp backend proxy
-    if (req.method === "POST" && pathname === "/api/orders/create") {
-      const body = await readJsonBody(req);
-      const customerName =
-        typeof body.customerName === "string" ? body.customerName.trim().slice(0, 80) : "";
+    // 1. POST /api/pay/create
+    if (req.method === "POST" && pathname === "/api/pay/create") {
+      const createPath = `/fampay/create?amount=${encodeURIComponent(
+        PRODUCT_AMOUNT
+      )}&api_key=${encodeURIComponent(PAYZAPI_API_KEY)}`;
 
-      const upstream = await callFamApp("POST", FAMAPP_CREATE_PATH, {
-        amount: 69,
-        description: "FRAMECRAFT 3D Science Shorts Skill Pack",
-        ...(customerName ? { customer_name: customerName } : {}),
-      });
+      const upstream = await fetchPayZapi(createPath);
+      const d = upstream.data || {};
 
-      const payload = upstream.data?.data || upstream.data || {};
-      const orderId = payload.invoice_id || payload.order_id || payload.transaction_id || null;
-      const rawStatus = String(payload.status || "PENDING").toUpperCase();
-      const paid = Boolean(payload.paid === true || rawStatus === "PAID");
-
-      if (!upstream.ok || !orderId) {
-        return sendJson(res, upstream.status || 502, {
+      if (!upstream.ok || !d.order_id) {
+        return sendJson(res, upstream.status >= 400 ? upstream.status : 502, {
           ok: false,
-          error: payload.message || upstream.data?.message || "Failed to create ₹69 order",
+          error:
+            d.error ||
+            d.message ||
+            "Unable to create PayZapi FamPay order. Please try again.",
         });
       }
 
       return sendJson(res, 200, {
         ok: true,
-        orderId,
-        amount: 69,
-        paid,
-        status: paid ? "PAID" : rawStatus,
-        qrImage: payload.qr_image || payload.qr_url || null,
-        upiUri: payload.upi_uri || payload.upi_intent || null,
-        paymentUrl: payload.url || payload.checkout_url || null,
+        order_id: d.order_id,
+        amount: d.amount ?? PRODUCT_AMOUNT,
+        payable_amount: d.payable_amount ?? d.amount ?? PRODUCT_AMOUNT,
+        status: d.status || "pending",
+        upi_link: d.upi_link || null,
+        payment_url: d.payment_url || null,
+        qr_data: d.qr_data || null,
+        expires_at: d.expires_at || null,
       });
     }
 
-    // 2. Check ₹69 order status via FamApp backend proxy
-    const statusMatch = pathname.match(/^\/api\/orders\/([^/]+)\/status$/);
-    if (req.method === "GET" && statusMatch) {
-      const orderId = decodeURIComponent(statusMatch[1]);
-      const endpoint = FAMAPP_STATUS_PATH.replace(
-        "{orderId}",
-        encodeURIComponent(orderId)
-      );
-      const upstream = await callFamApp("GET", endpoint);
-      const payload = upstream.data?.data || upstream.data || {};
-
-      if (!upstream.ok) {
-        return sendJson(res, upstream.status || 502, {
+    // 2. GET /api/pay/status?order_id=<ORDER_ID>
+    if (req.method === "GET" && pathname === "/api/pay/status") {
+      const orderId = (parsedUrl.searchParams.get("order_id") || "").trim();
+      if (!orderId) {
+        return sendJson(res, 400, {
           ok: false,
-          orderId,
-          paid: false,
-          status: "ERROR",
-          error: payload.message || upstream.data?.message || "Failed to check order status",
+          verified: false,
+          error: "order_id query parameter is required",
         });
       }
 
-      const rawStatus = String(payload.status || "PENDING").toUpperCase();
-      const paid = Boolean(
-        payload.paid === true ||
-          rawStatus === "PAID" ||
-          rawStatus === "VERIFIED" ||
-          rawStatus === "SUCCESS"
-      );
+      const checkPath = `/check?order_id=${encodeURIComponent(
+        orderId
+      )}&api_key=${encodeURIComponent(PAYZAPI_API_KEY)}`;
+      const checkRes = await fetchPayZapi(checkPath);
+      const c = checkRes.data || {};
 
-      return sendJson(res, 200, {
-        ok: true,
-        orderId,
-        paid,
-        status: paid ? "PAID" : rawStatus,
-        utr: payload.utr || null,
-      });
-    }
-
-    // 3. Cancel ₹69 order via FamApp backend proxy
-    const cancelMatch = pathname.match(/^\/api\/orders\/([^/]+)\/cancel$/);
-    if (req.method === "POST" && cancelMatch) {
-      const orderId = decodeURIComponent(cancelMatch[1]);
-      const endpoint = FAMAPP_CANCEL_PATH.replace(
-        "{orderId}",
-        encodeURIComponent(orderId)
-      );
-      const upstream = await callFamApp("POST", endpoint, {});
-      const payload = upstream.data?.data || upstream.data || {};
-
-      if (!upstream.ok) {
-        return sendJson(res, upstream.status || 502, {
+      if (!checkRes.ok) {
+        return sendJson(res, checkRes.status >= 400 ? checkRes.status : 502, {
           ok: false,
-          orderId,
-          error: payload.message || upstream.data?.message || "Failed to cancel order",
+          verified: false,
+          order_id: orderId,
+          status: c.status || "error",
+          error: c.error || c.message || "Failed to check order status",
         });
+      }
+
+      const statusLower = String(c.status || "").toLowerCase();
+      const looksSettled =
+        statusLower === "completed" || statusLower === "paid";
+
+      if (looksSettled) {
+        const verifyPath = `/verify?order_id=${encodeURIComponent(
+          orderId
+        )}&api_key=${encodeURIComponent(PAYZAPI_API_KEY)}`;
+        const verifyRes = await fetchPayZapi(verifyPath);
+        const v = verifyRes.data || {};
+        const vStatus = String(v.status || c.status || "").toLowerCase();
+        const verifyPassed =
+          verifyRes.ok &&
+          (v.verified === true ||
+            v.ok === true ||
+            vStatus === "completed" ||
+            vStatus === "paid");
+
+        if (verifyPassed) {
+          return sendJson(res, 200, {
+            ok: true,
+            verified: true,
+            order_id: v.order_id || c.order_id || orderId,
+            status: v.status || c.status || "completed",
+            amount: v.amount ?? c.amount ?? PRODUCT_AMOUNT,
+            utr: v.utr || c.utr || null,
+            paid_at: v.paid_at || c.paid_at || null,
+            drive_url: DRIVE_PACK_URL,
+          });
+        }
       }
 
       return sendJson(res, 200, {
         ok: true,
-        orderId,
-        status: "CANCELLED",
+        verified: false,
+        order_id: c.order_id || orderId,
+        status: c.status || "pending",
+        amount: c.amount ?? PRODUCT_AMOUNT,
+        utr: c.utr || null,
+        paid_at: c.paid_at || null,
       });
     }
 
-    // Static assets (strictly allowlisted, never serves .env or server.js)
+    // Static assets (strictly allowlisted)
     if (req.method === "GET" || req.method === "HEAD") {
       return serveStaticFile(req, res, pathname);
     }
@@ -295,5 +270,5 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, () => {
-  console.log(`FRAMECRAFT server running at http://localhost:${PORT}`);
+  console.log(`FRAMECRAFT PayZapi server running at http://localhost:${PORT}`);
 });
