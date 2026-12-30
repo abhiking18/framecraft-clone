@@ -206,11 +206,14 @@
       amountEl.textContent = `₹${Number.isFinite(payableNum) ? payableNum.toFixed(2) : "69.00"}`;
       orderIdEl.textContent = data.order_id;
 
+      const qrCenterEl = qrImgEl.closest(".qr-center");
       if (data.qr_data) {
         qrImgEl.src = data.qr_data;
         qrImgEl.hidden = false;
+        if (qrCenterEl) qrCenterEl.hidden = false;
       } else {
         qrImgEl.hidden = true;
+        if (qrCenterEl) qrCenterEl.hidden = true;
       }
 
       if (data.upi_link) {
