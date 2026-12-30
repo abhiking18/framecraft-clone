@@ -186,18 +186,28 @@
     activeOrderId = null;
     showView("loading");
 
+    const createUrl = "/api/pay/create";
     try {
-      const res = await fetch("/api/pay/create", {
+      const res = await fetch(createUrl, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
       });
-      const data = await res.json();
+
+      const rawText = await res.text();
+      let data = {};
+      try {
+        data = rawText ? JSON.parse(rawText) : {};
+      } catch {
+        const msg = `Invalid JSON response (HTTP ${res.status}) from ${createUrl}. Make sure the site is running via "node server.js" on http://localhost:3000.`;
+        console.error("[PayZapi create]", msg, rawText.slice(0, 200));
+        showErrorState(`Server Error (HTTP ${res.status})`, msg);
+        return;
+      }
 
       if (!res.ok || !data.ok || !data.order_id) {
-        showErrorState(
-          "Could Not Create Order",
-          data.error || "Unable to connect to PayZapi gateway. Please try again."
-        );
+        const msg = data.error || `HTTP ${res.status} from ${createUrl}`;
+        console.error("[PayZapi create] failed:", res.status, data);
+        showErrorState(`Order Error (HTTP ${res.status})`, msg);
         return;
       }
 
@@ -233,11 +243,14 @@
       showView("payment");
       startExpiryCountdown(data.expires_at);
       startStatusPolling(data.order_id);
-    } catch {
-      showErrorState(
-        "Connection Error",
-        "Could not reach the payment server. Please check your connection and try again."
-      );
+    } catch (err) {
+      const detail = err?.message || String(err);
+      const hint =
+        window.location.protocol === "file:"
+          ? 'Opened via file:// — run "node server.js" and open http://localhost:3000.'
+          : `Request to ${createUrl} failed (${detail}). Make sure "node server.js" is running.`;
+      console.error("[PayZapi create] network error:", detail, err);
+      showErrorState("Connection Error", hint);
     }
   }
 

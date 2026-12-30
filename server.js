@@ -65,11 +65,28 @@ function sendJson(res, statusCode, payload) {
   res.writeHead(statusCode, {
     "Content-Type": "application/json; charset=utf-8",
     "Cache-Control": "no-store",
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type",
   });
   res.end(JSON.stringify(payload));
 }
 
-async function fetchPayZapi(endpointPath) {
+function extractUpiFromQrUrl(qrImageUrl) {
+  if (!qrImageUrl || typeof qrImageUrl !== "string") return null;
+  try {
+    const parsed = new URL(qrImageUrl);
+    const textParam = parsed.searchParams.get("text");
+    if (textParam && textParam.startsWith("upi://")) {
+      return textParam;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+async function fetchPayZapi(method, endpointPath, bodyObj) {
   if (!PAYZAPI_API_KEY) {
     return {
       ok: false,
@@ -79,14 +96,18 @@ async function fetchPayZapi(endpointPath) {
   }
 
   const targetUrl = `${PAYZAPI_BASE_URL}${endpointPath}`;
-  const response = await fetch(targetUrl, {
-    method: "GET",
-    headers: {
-      "x-api-key": PAYZAPI_API_KEY,
-      Accept: "application/json",
-    },
-  });
+  const headers = {
+    "x-api-key": PAYZAPI_API_KEY,
+    Accept: "application/json",
+  };
+  const options = { method, headers };
 
+  if (bodyObj !== undefined) {
+    headers["Content-Type"] = "application/json";
+    options.body = JSON.stringify(bodyObj);
+  }
+
+  const response = await fetch(targetUrl, options);
   const text = await response.text();
   let parsed = {};
   try {
@@ -96,7 +117,7 @@ async function fetchPayZapi(endpointPath) {
   }
 
   return {
-    ok: response.ok && parsed.ok !== false,
+    ok: response.ok && parsed.ok !== false && !parsed.error,
     status: response.status,
     data: parsed,
   };
@@ -155,18 +176,45 @@ const server = http.createServer(async (req, res) => {
     );
     const pathname = parsedUrl.pathname;
 
+    if (req.method === "OPTIONS" && pathname.startsWith("/api/")) {
+      res.writeHead(204, {
+        "Access-Control-Allow-Origin": "*",
+        "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+        "Access-Control-Allow-Headers": "Content-Type",
+      });
+      res.end();
+      return;
+    }
+
     // 1. POST /api/pay/create
     if (req.method === "POST" && pathname === "/api/pay/create") {
-      const createPath = `/fampay/create?amount=${encodeURIComponent(
+      const getPath = `/fampay/create?amount=${encodeURIComponent(
         PRODUCT_AMOUNT
       )}&api_key=${encodeURIComponent(PAYZAPI_API_KEY)}`;
 
-      const upstream = await fetchPayZapi(createPath);
+      let upstream = await fetchPayZapi("GET", getPath);
+      if (!upstream.ok || !upstream.data?.order_id) {
+        console.warn(
+          "[PayZapi GET /fampay/create] fallback to POST /create:",
+          upstream.status,
+          upstream.data
+        );
+        upstream = await fetchPayZapi("POST", "/create", {
+          amount: PRODUCT_AMOUNT,
+          payment_provider: "fampay",
+        });
+      }
+
       const d = upstream.data || {};
+      console.log(
+        `[PayZapi create] HTTP ${upstream.status} keys:`,
+        Object.keys(d)
+      );
 
       if (!upstream.ok || !d.order_id) {
         return sendJson(res, upstream.status >= 400 ? upstream.status : 502, {
           ok: false,
+          upstream_status: upstream.status,
           error:
             d.error ||
             d.message ||
@@ -174,15 +222,20 @@ const server = http.createServer(async (req, res) => {
         });
       }
 
+      const qrData = d.qr_data || d.qr_image_url || d.qr_url || null;
+      const upiLink =
+        d.upi_link || d.upi_intent || extractUpiFromQrUrl(qrData) || null;
+
       return sendJson(res, 200, {
         ok: true,
         order_id: d.order_id,
-        amount: d.amount ?? PRODUCT_AMOUNT,
-        payable_amount: d.payable_amount ?? d.amount ?? PRODUCT_AMOUNT,
+        amount: Number(d.amount ?? PRODUCT_AMOUNT),
+        payable_amount: Number(d.payable_amount ?? d.amount ?? PRODUCT_AMOUNT),
         status: d.status || "pending",
-        upi_link: d.upi_link || null,
+        upi_link: upiLink,
         payment_url: d.payment_url || null,
-        qr_data: d.qr_data || null,
+        qr_data: qrData,
+        receiving_upi: d.receiving_upi || d.fampay_upi || null,
         expires_at: d.expires_at || null,
       });
     }
@@ -201,14 +254,19 @@ const server = http.createServer(async (req, res) => {
       const checkPath = `/check?order_id=${encodeURIComponent(
         orderId
       )}&api_key=${encodeURIComponent(PAYZAPI_API_KEY)}`;
-      const checkRes = await fetchPayZapi(checkPath);
+      const checkRes = await fetchPayZapi("GET", checkPath);
       const c = checkRes.data || {};
+      console.log(
+        `[PayZapi check] order=${orderId} HTTP ${checkRes.status} status=${c.status} keys:`,
+        Object.keys(c)
+      );
 
       if (!checkRes.ok) {
         return sendJson(res, checkRes.status >= 400 ? checkRes.status : 502, {
           ok: false,
           verified: false,
           order_id: orderId,
+          upstream_status: checkRes.status,
           status: c.status || "error",
           error: c.error || c.message || "Failed to check order status",
         });
@@ -222,8 +280,12 @@ const server = http.createServer(async (req, res) => {
         const verifyPath = `/verify?order_id=${encodeURIComponent(
           orderId
         )}&api_key=${encodeURIComponent(PAYZAPI_API_KEY)}`;
-        const verifyRes = await fetchPayZapi(verifyPath);
+        const verifyRes = await fetchPayZapi("GET", verifyPath);
         const v = verifyRes.data || {};
+        console.log(
+          `[PayZapi verify] order=${orderId} HTTP ${verifyRes.status} keys:`,
+          Object.keys(v)
+        );
         const vStatus = String(v.status || c.status || "").toLowerCase();
         const verifyPassed =
           verifyRes.ok &&
@@ -264,8 +326,8 @@ const server = http.createServer(async (req, res) => {
 
     sendJson(res, 405, { ok: false, error: "Method Not Allowed" });
   } catch (err) {
-    console.error("Server error:", err.message);
-    sendJson(res, 500, { ok: false, error: "Internal server error" });
+    console.error("Server error:", err);
+    sendJson(res, 500, { ok: false, error: err.message || "Internal server error" });
   }
 });
 
