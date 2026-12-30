@@ -148,6 +148,12 @@
     expiryTimer = setInterval(tick, 1000);
   }
 
+  const API_BASE =
+    window.location.origin === "http://localhost:3000" ||
+    window.location.origin === "http://127.0.0.1:3000"
+      ? ""
+      : "http://localhost:3000";
+
   function startStatusPolling(orderId) {
     if (pollTimer) clearInterval(pollTimer);
     pollTimer = setInterval(async () => {
@@ -157,7 +163,7 @@
       }
       try {
         const res = await fetch(
-          `/api/pay/status?order_id=${encodeURIComponent(orderId)}`
+          `${API_BASE}/api/pay/status?order_id=${encodeURIComponent(orderId)}`
         );
         const data = await res.json();
         if (data.verified === true) {
@@ -178,7 +184,7 @@
       } catch {
         // Keep polling on transient network error
       }
-    }, 4500);
+    }, 4000);
   }
 
   async function createPayZapiOrder() {
@@ -186,7 +192,7 @@
     activeOrderId = null;
     showView("loading");
 
-    const createUrl = "/api/pay/create";
+    const createUrl = `${API_BASE}/api/pay/create`;
     try {
       const res = await fetch(createUrl, {
         method: "POST",
