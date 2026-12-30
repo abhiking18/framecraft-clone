@@ -225,16 +225,16 @@
     modal.scrollTop = 0;
 
     let secondsLeft = 2;
-    driveCountdown.textContent = `Opening Drive in ${secondsLeft}s...`;
+    driveCountdown.textContent = `Opening Google Drive in ${secondsLeft}s...`;
 
     clearCountdown();
     countdownTimer = setInterval(() => {
       secondsLeft -= 1;
       if (secondsLeft > 0) {
-        driveCountdown.textContent = `Opening Drive in ${secondsLeft}s...`;
+        driveCountdown.textContent = `Opening Google Drive in ${secondsLeft}s...`;
       } else {
         clearCountdown();
-        driveCountdown.textContent = "Google Drive Pack opened in new tab.";
+        driveCountdown.textContent = "Google Drive opened in a new tab.";
         window.open(DRIVE_PACK_URL, "_blank", "noopener,noreferrer");
       }
     }, 1000);

@@ -1053,19 +1053,51 @@ input {
 
 .success-title {
   font-family: var(--font-display);
-  font-size: 30px;
+  font-size: 26px;
   text-transform: uppercase;
-  line-height: 1.05;
+  line-height: 1.08;
   letter-spacing: 0.02em;
   color: #ffffff;
   font-weight: 400;
 }
 
-.success-subtitle {
-  font-size: 13px;
-  line-height: 1.55;
+.success-pack-list {
+  list-style: none;
+  width: 100%;
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-surface);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+}
+
+.success-pack-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border-bottom: 1px solid var(--border-subtle);
+  padding-bottom: 8px;
+}
+
+.success-pack-item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.success-pack-file {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: #34d399;
+  letter-spacing: 0.02em;
+}
+
+.success-pack-desc {
+  font-size: 12px;
+  line-height: 1.4;
   color: var(--text-muted);
-  max-width: 340px;
 }
 
 .success-details {
