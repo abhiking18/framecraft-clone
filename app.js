@@ -1,6 +1,9 @@
 (() => {
   const DRIVE_PACK_URL =
     "https://drive.google.com/drive/folders/1DqZUKFppyFybNnCZoedPv1bFt3cSe20b";
+  const DEFAULT_QR_SRC = "assets/upi-qr.png";
+  const DEFAULT_UPI_LINK =
+    "upi://pay?pa=abhigyank@fam&pn=FRAMECRAFT&am=69&cu=INR&tn=3D%20Science%20Shorts%20Skill%20Pack";
 
   const modal = document.getElementById("checkout-modal");
   const modalCard = document.getElementById("checkout-modal-card");
@@ -14,6 +17,8 @@
   const driveCountdown = document.getElementById("drive-countdown");
   const successCloseBtn = document.getElementById("success-close-btn");
 
+  const qrImg = document.querySelector(".qr-img");
+  const upiAppBtn = document.querySelector(".upi-app-btn");
   const copyBtn = document.getElementById("copy-upi-btn");
   const copyBtnText = document.getElementById("copy-btn-text");
   const upiIdText = document.getElementById("upi-id-text").textContent.trim();
@@ -31,6 +36,9 @@
   let selectedFile = null;
   let copyTimer = null;
   let countdownTimer = null;
+  let pollTimer = null;
+  let activeOrderId = null;
+  let orderPaid = false;
 
   // Ensure all sample videos autoplay muted in loop
   document.querySelectorAll(".sample-video").forEach((video) => {
@@ -69,8 +77,112 @@
     }
   }
 
+  function clearPolling() {
+    if (pollTimer) {
+      clearInterval(pollTimer);
+      pollTimer = null;
+    }
+  }
+
+  function showSuccessAndOpenDrive(orderId, utrValue) {
+    clearPolling();
+    orderPaid = true;
+    successOrderId.textContent = orderId || generateOrderId();
+    successUtr.textContent = utrValue || "UPI Verified";
+
+    checkoutBody.hidden = true;
+    successScreen.hidden = false;
+    modal.scrollTop = 0;
+
+    let secondsLeft = 2;
+    driveCountdown.textContent = `Opening Google Drive in ${secondsLeft}s...`;
+
+    clearCountdown();
+    countdownTimer = setInterval(() => {
+      secondsLeft -= 1;
+      if (secondsLeft > 0) {
+        driveCountdown.textContent = `Opening Google Drive in ${secondsLeft}s...`;
+      } else {
+        clearCountdown();
+        driveCountdown.textContent = "Google Drive opened in a new tab.";
+        window.open(DRIVE_PACK_URL, "_blank", "noopener,noreferrer");
+      }
+    }, 1000);
+  }
+
+  async function createGatewayOrder() {
+    try {
+      const res = await fetch("/api/orders/create", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ amount: 69 }),
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (!data.ok || !data.orderId) return;
+
+      activeOrderId = data.orderId;
+      if (data.qrImage && qrImg) {
+        qrImg.src = data.qrImage;
+      }
+      if (data.upiUri && upiAppBtn) {
+        upiAppBtn.href = data.upiUri;
+      }
+
+      if (data.paid === true || data.status === "PAID") {
+        showSuccessAndOpenDrive(activeOrderId, "UPI Verified");
+        return;
+      }
+
+      startStatusPolling(activeOrderId);
+    } catch {
+      // Keep default static QR + manual proof fallback active
+    }
+  }
+
+  function startStatusPolling(orderId) {
+    clearPolling();
+    pollTimer = setInterval(async () => {
+      if (modal.hidden || orderPaid || activeOrderId !== orderId) {
+        clearPolling();
+        return;
+      }
+      try {
+        const res = await fetch(
+          `/api/orders/${encodeURIComponent(orderId)}/status`
+        );
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data.paid === true || data.status === "PAID") {
+          showSuccessAndOpenDrive(orderId, data.utr || "UPI Verified");
+        } else if (data.status === "CANCELLED" || data.status === "EXPIRED") {
+          clearPolling();
+        }
+      } catch {
+        // Ignore transient network hiccups during polling
+      }
+    }, 3000);
+  }
+
+  function cancelPendingOrder() {
+    if (!activeOrderId || orderPaid) return;
+    const orderIdToCancel = activeOrderId;
+    activeOrderId = null;
+    fetch(`/api/orders/${encodeURIComponent(orderIdToCancel)}/cancel`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: "{}",
+      keepalive: true,
+    }).catch(() => {});
+  }
+
   function resetCheckoutView() {
     clearCountdown();
+    clearPolling();
+    activeOrderId = null;
+    orderPaid = false;
+    if (qrImg) qrImg.src = DEFAULT_QR_SRC;
+    if (upiAppBtn) upiAppBtn.href = DEFAULT_UPI_LINK;
     checkoutBody.hidden = false;
     successScreen.hidden = true;
     proofForm.reset();
@@ -90,10 +202,13 @@
     modal.scrollTop = 0;
     document.body.style.overflow = "hidden";
     closeBtn.focus();
+    createGatewayOrder();
   }
 
   function closeModal() {
     clearCountdown();
+    clearPolling();
+    cancelPendingOrder();
     modal.hidden = true;
     document.body.style.overflow = "";
   }
@@ -217,26 +332,6 @@
     if (submitBtn.disabled) return;
 
     const utrValue = utrInput.value.trim();
-    successOrderId.textContent = generateOrderId();
-    successUtr.textContent = utrValue;
-
-    checkoutBody.hidden = true;
-    successScreen.hidden = false;
-    modal.scrollTop = 0;
-
-    let secondsLeft = 2;
-    driveCountdown.textContent = `Opening Google Drive in ${secondsLeft}s...`;
-
-    clearCountdown();
-    countdownTimer = setInterval(() => {
-      secondsLeft -= 1;
-      if (secondsLeft > 0) {
-        driveCountdown.textContent = `Opening Google Drive in ${secondsLeft}s...`;
-      } else {
-        clearCountdown();
-        driveCountdown.textContent = "Google Drive opened in a new tab.";
-        window.open(DRIVE_PACK_URL, "_blank", "noopener,noreferrer");
-      }
-    }, 1000);
+    showSuccessAndOpenDrive(activeOrderId || generateOrderId(), utrValue);
   });
 })();
