@@ -246,7 +246,7 @@
         </svg>
       </button>
 
-      <div class="modal-content">
+      <div class="modal-content" id="checkout-body">
         <div class="modal-header">
           <div class="modal-badge-row">
             <span class="modal-off">70% OFF</span>
@@ -354,14 +354,53 @@
           <button type="submit" id="submit-proof-btn" class="submit-btn" disabled>
             Submit Payment Proof →
           </button>
-
-          <div id="proof-success" class="proof-success" hidden>
-            <p class="proof-success-title">Payment Proof Submitted</p>
-            <p class="proof-success-text">
-              Thank you! Your UTR (<span id="success-utr"></span>) and screenshot have been recorded for <span id="success-contact"></span>. Your SKILL.MD pack will be delivered shortly.
-            </p>
-          </div>
         </form>
+      </div>
+
+      <!-- Success Screen -->
+      <div class="success-screen" id="checkout-success-screen" hidden>
+        <div class="success-check-wrap" aria-hidden="true">
+          <div class="success-check-circle">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" class="success-check-svg">
+              <path d="M5 13l4 4L19 7"></path>
+            </svg>
+          </div>
+        </div>
+
+        <h2 class="success-title">Payment Submitted!</h2>
+        <p class="success-subtitle">
+          Opening your 3D Science Shorts Skill Pack on Google Drive...
+        </p>
+
+        <div class="success-details">
+          <div class="success-detail-row">
+            <span class="success-detail-label">Order ID</span>
+            <span id="success-order-id" class="success-detail-value">FC-0000</span>
+          </div>
+          <div class="success-detail-row">
+            <span class="success-detail-label">UTR / Transaction ID</span>
+            <span id="success-utr" class="success-detail-value tabular-nums">000000000000</span>
+          </div>
+        </div>
+
+        <p id="drive-countdown" class="drive-countdown tabular-nums">
+          Opening Drive in 2s...
+        </p>
+
+        <div class="success-actions">
+          <a
+            href="https://drive.google.com/drive/folders/1DqZUKFppyFybNnCZoedPv1bFt3cSe20b"
+            target="_blank"
+            rel="noopener noreferrer"
+            id="open-drive-btn"
+            class="drive-pack-btn"
+          >
+            Open Google Drive Pack →
+          </a>
+          <button type="button" id="success-close-btn" class="success-close-btn">
+            Close
+          </button>
+        </div>
       </div>
     </div>
   </div>

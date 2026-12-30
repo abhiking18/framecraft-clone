@@ -1,8 +1,18 @@
 (() => {
+  const DRIVE_PACK_URL =
+    "https://drive.google.com/drive/folders/1DqZUKFppyFybNnCZoedPv1bFt3cSe20b";
+
   const modal = document.getElementById("checkout-modal");
   const modalCard = document.getElementById("checkout-modal-card");
   const closeBtn = document.getElementById("close-checkout-btn");
   const openBtns = document.querySelectorAll(".open-checkout-btn");
+
+  const checkoutBody = document.getElementById("checkout-body");
+  const successScreen = document.getElementById("checkout-success-screen");
+  const successOrderId = document.getElementById("success-order-id");
+  const successUtr = document.getElementById("success-utr");
+  const driveCountdown = document.getElementById("drive-countdown");
+  const successCloseBtn = document.getElementById("success-close-btn");
 
   const copyBtn = document.getElementById("copy-upi-btn");
   const copyBtnText = document.getElementById("copy-btn-text");
@@ -17,12 +27,10 @@
   const uploadBtnLabel = document.getElementById("upload-btn-label");
   const uploadError = document.getElementById("upload-error");
   const submitBtn = document.getElementById("submit-proof-btn");
-  const proofSuccess = document.getElementById("proof-success");
-  const successUtr = document.getElementById("success-utr");
-  const successContact = document.getElementById("success-contact");
 
   let selectedFile = null;
   let copyTimer = null;
+  let countdownTimer = null;
 
   // Ensure all sample videos autoplay muted in loop
   document.querySelectorAll(".sample-video").forEach((video) => {
@@ -54,14 +62,38 @@
     revealEls.forEach((el) => el.classList.add("is-visible"));
   }
 
+  function clearCountdown() {
+    if (countdownTimer) {
+      clearInterval(countdownTimer);
+      countdownTimer = null;
+    }
+  }
+
+  function resetCheckoutView() {
+    clearCountdown();
+    checkoutBody.hidden = false;
+    successScreen.hidden = true;
+    proofForm.reset();
+    selectedFile = null;
+    utrCounter.textContent = "0/12";
+    uploadTriggerBtn.classList.remove("has-file");
+    uploadBtnLabel.textContent = "Upload screenshot (PNG, JPG, WebP • max 5 MB)";
+    uploadError.hidden = true;
+    uploadError.textContent = "";
+    submitBtn.disabled = true;
+  }
+
   // Modal open / close
   function openModal() {
+    resetCheckoutView();
     modal.hidden = false;
+    modal.scrollTop = 0;
     document.body.style.overflow = "hidden";
     closeBtn.focus();
   }
 
   function closeModal() {
+    clearCountdown();
     modal.hidden = true;
     document.body.style.overflow = "";
   }
@@ -71,6 +103,7 @@
   });
 
   closeBtn.addEventListener("click", closeModal);
+  successCloseBtn.addEventListener("click", closeModal);
 
   modal.addEventListener("click", (e) => {
     if (!modalCard.contains(e.target)) {
@@ -116,10 +149,7 @@
     submitBtn.disabled = !(contactValid && utrValid && fileValid);
   }
 
-  contactInput.addEventListener("input", () => {
-    proofSuccess.hidden = true;
-    updateSubmitState();
-  });
+  contactInput.addEventListener("input", updateSubmitState);
 
   utrInput.addEventListener("input", () => {
     const digitsOnly = utrInput.value.replace(/\D/g, "").slice(0, 12);
@@ -127,7 +157,6 @@
       utrInput.value = digitsOnly;
     }
     utrCounter.textContent = `${digitsOnly.length}/12`;
-    proofSuccess.hidden = true;
     updateSubmitState();
   });
 
@@ -138,7 +167,6 @@
   fileInput.addEventListener("change", () => {
     uploadError.hidden = true;
     uploadError.textContent = "";
-    proofSuccess.hidden = true;
 
     const file = fileInput.files && fileInput.files[0];
     if (!file) {
@@ -179,14 +207,36 @@
     updateSubmitState();
   });
 
+  function generateOrderId() {
+    const code = Math.floor(1000 + Math.random() * 9000);
+    return `FC-${code}`;
+  }
+
   proofForm.addEventListener("submit", (e) => {
     e.preventDefault();
     if (submitBtn.disabled) return;
 
-    successContact.textContent = contactInput.value.trim();
-    successUtr.textContent = utrInput.value.trim();
-    proofSuccess.hidden = false;
-    submitBtn.textContent = "Proof Submitted ✓";
-    submitBtn.disabled = true;
+    const utrValue = utrInput.value.trim();
+    successOrderId.textContent = generateOrderId();
+    successUtr.textContent = utrValue;
+
+    checkoutBody.hidden = true;
+    successScreen.hidden = false;
+    modal.scrollTop = 0;
+
+    let secondsLeft = 2;
+    driveCountdown.textContent = `Opening Drive in ${secondsLeft}s...`;
+
+    clearCountdown();
+    countdownTimer = setInterval(() => {
+      secondsLeft -= 1;
+      if (secondsLeft > 0) {
+        driveCountdown.textContent = `Opening Drive in ${secondsLeft}s...`;
+      } else {
+        clearCountdown();
+        driveCountdown.textContent = "Google Drive Pack opened in new tab.";
+        window.open(DRIVE_PACK_URL, "_blank", "noopener,noreferrer");
+      }
+    }, 1000);
   });
 })();
