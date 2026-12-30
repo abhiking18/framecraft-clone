@@ -1,6 +1,7 @@
 (() => {
   const DEFAULT_DRIVE_URL =
     "https://drive.google.com/drive/folders/1DqZUKFppyFybNnCZoedPv1bFt3cSe20b";
+  const STORAGE_ORDER_KEY = "framecraft_active_order_id";
 
   const modal = document.getElementById("checkout-modal");
   const modalCard = document.getElementById("checkout-modal-card");
@@ -34,6 +35,7 @@
   let pollTimer = null;
   let expiryTimer = null;
   let redirectTimer = null;
+  let isCheckingStatus = false;
 
   // Ensure all sample videos autoplay muted in loop
   document.querySelectorAll(".sample-video").forEach((video) => {
@@ -63,6 +65,32 @@
     revealEls.forEach((el) => el.classList.add("is-visible"));
   }
 
+  function saveActiveOrderId(orderId) {
+    try {
+      if (orderId) {
+        localStorage.setItem(STORAGE_ORDER_KEY, orderId);
+      }
+    } catch {
+      // Ignore storage errors in restricted browsing modes
+    }
+  }
+
+  function getSavedOrderId() {
+    try {
+      return localStorage.getItem(STORAGE_ORDER_KEY);
+    } catch {
+      return null;
+    }
+  }
+
+  function clearSavedOrderId() {
+    try {
+      localStorage.removeItem(STORAGE_ORDER_KEY);
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
   function clearAllTimers() {
     if (pollTimer) {
       clearInterval(pollTimer);
@@ -88,6 +116,7 @@
 
   function showErrorState(title, message) {
     clearAllTimers();
+    clearSavedOrderId();
     activeOrderId = null;
     errorTitleEl.textContent = title;
     errorMsgEl.textContent = message;
@@ -96,11 +125,18 @@
 
   function showVerifiedSuccess(orderId, utr, driveUrl) {
     clearAllTimers();
+    clearSavedOrderId();
+    activeOrderId = null;
+
     const targetDriveUrl = driveUrl || DEFAULT_DRIVE_URL;
     successOrderIdEl.textContent = orderId || "—";
     successUtrEl.textContent = utr || "Verified";
     openDriveBtn.href = targetDriveUrl;
 
+    if (modal.hidden) {
+      modal.hidden = false;
+      document.body.style.overflow = "hidden";
+    }
     showView("success");
 
     let secondsLeft = 2;
@@ -112,8 +148,8 @@
       } else {
         clearInterval(redirectTimer);
         redirectTimer = null;
-        driveCountdownEl.textContent = "Google Drive opened in a new tab.";
-        window.open(targetDriveUrl, "_blank", "noopener,noreferrer");
+        driveCountdownEl.textContent = "Redirecting to Google Drive...";
+        window.location.href = targetDriveUrl;
       }
     }, 1000);
   }
@@ -139,7 +175,7 @@
       if (remainingSec <= 0) {
         showErrorState(
           "Order Expired",
-          "This payment session has expired. Generate a fresh order to continue."
+          "This payment session has expired. Generate a fresh ₹69 order to continue."
         );
       }
     }
@@ -148,41 +184,54 @@
     expiryTimer = setInterval(tick, 1000);
   }
 
+  async function checkOrderStatus(orderId) {
+    if (!orderId || isCheckingStatus) return;
+    isCheckingStatus = true;
+    try {
+      const res = await fetch(
+        `/api/pay/status?order_id=${encodeURIComponent(orderId)}`
+      );
+      const data = await res.json();
+      if (data.verified === true) {
+        showVerifiedSuccess(
+          data.order_id || orderId,
+          data.utr,
+          data.drive_url
+        );
+        return;
+      }
+      const statusLower = String(data.status || "").toLowerCase();
+      if (
+        statusLower === "expired" ||
+        statusLower === "failed" ||
+        statusLower === "cancelled"
+      ) {
+        showErrorState(
+          statusLower === "expired" ? "Order Expired" : "Payment Failed",
+          "This payment session is no longer active. Please try again to generate a new QR code."
+        );
+      }
+    } catch {
+      // Keep polling on transient network error
+    } finally {
+      isCheckingStatus = false;
+    }
+  }
+
   function startStatusPolling(orderId) {
     if (pollTimer) clearInterval(pollTimer);
-    pollTimer = setInterval(async () => {
+    pollTimer = setInterval(() => {
       if (modal.hidden || activeOrderId !== orderId) {
         clearAllTimers();
         return;
       }
-      try {
-        const res = await fetch(
-          `/api/pay/status?order_id=${encodeURIComponent(orderId)}`
-        );
-        const data = await res.json();
-        if (data.verified === true) {
-          showVerifiedSuccess(
-            data.order_id || orderId,
-            data.utr,
-            data.drive_url
-          );
-          return;
-        }
-        const statusLower = String(data.status || "").toLowerCase();
-        if (statusLower === "expired" || statusLower === "failed" || statusLower === "cancelled") {
-          showErrorState(
-            statusLower === "expired" ? "Order Expired" : "Payment Failed",
-            "This payment session is no longer active. Please try again to generate a new QR code."
-          );
-        }
-      } catch {
-        // Keep polling on transient network error
-      }
-    }, 4000);
+      checkOrderStatus(orderId);
+    }, 3000);
   }
 
   async function createPayZapiOrder() {
     clearAllTimers();
+    clearSavedOrderId();
     activeOrderId = null;
     showView("loading");
 
@@ -212,8 +261,10 @@
       }
 
       activeOrderId = data.order_id;
-      const payableNum = Number(data.payable_amount ?? data.amount ?? 1);
-      amountEl.textContent = `₹${Number.isFinite(payableNum) ? payableNum.toFixed(2) : "1.00"}`;
+      saveActiveOrderId(data.order_id);
+
+      const payableNum = Number(data.payable_amount ?? data.amount ?? 69);
+      amountEl.textContent = `₹${Number.isFinite(payableNum) ? payableNum.toFixed(2) : "69.00"}`;
       orderIdEl.textContent = data.order_id;
 
       const qrCenterEl = qrImgEl.closest(".qr-center");
@@ -254,6 +305,19 @@
     }
   }
 
+  function handleTabReturn() {
+    if (document.visibilityState && document.visibilityState !== "visible") {
+      return;
+    }
+    const orderIdToCheck = activeOrderId || getSavedOrderId();
+    if (orderIdToCheck) {
+      checkOrderStatus(orderIdToCheck);
+    }
+  }
+
+  document.addEventListener("visibilitychange", handleTabReturn);
+  window.addEventListener("focus", handleTabReturn);
+
   function openModal() {
     modal.hidden = false;
     document.body.style.overflow = "hidden";
@@ -288,4 +352,10 @@
       closeModal();
     }
   });
+
+  // If user returns to the site with a pending order in localStorage, check immediately
+  const savedOrder = getSavedOrderId();
+  if (savedOrder) {
+    checkOrderStatus(savedOrder);
+  }
 })();

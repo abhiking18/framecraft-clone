@@ -1,5 +1,8 @@
 const { URL } = require("node:url");
 
+const DEFAULT_DRIVE_URL =
+  "https://drive.google.com/drive/folders/1DqZUKFppyFybNnCZoedPv1bFt3cSe20b";
+
 function extractUpiFromQrUrl(qrImageUrl) {
   if (!qrImageUrl || typeof qrImageUrl !== "string") return null;
   try {
@@ -27,14 +30,17 @@ module.exports = async function handler(req, res) {
   const baseUrl = (
     process.env.PAYZAPI_BASE_URL || "https://payzapi.in/api/v1"
   ).replace(/\/+$/, "");
-  const amount = Number(process.env.PRODUCT_AMOUNT || 1);
+  const amount = Number(process.env.PRODUCT_AMOUNT || 69);
+  const driveUrl = process.env.DRIVE_PACK_URL || DEFAULT_DRIVE_URL;
 
   try {
-    const targetUrl = `${baseUrl}/fampay/create?amount=${encodeURIComponent(
+    const getUrl = `${baseUrl}/fampay/create?amount=${encodeURIComponent(
       amount
-    )}&api_key=${encodeURIComponent(apiKey)}`;
+    )}&api_key=${encodeURIComponent(apiKey)}&redirect_url=${encodeURIComponent(
+      driveUrl
+    )}`;
 
-    const upstream = await fetch(targetUrl, {
+    let upstream = await fetch(getUrl, {
       method: "GET",
       headers: {
         "x-api-key": apiKey,
@@ -42,15 +48,39 @@ module.exports = async function handler(req, res) {
       },
     });
 
-    const rawText = await upstream.text();
+    let rawText = await upstream.text();
     let d = {};
     try {
       d = rawText ? JSON.parse(rawText) : {};
     } catch {
-      return res.status(502).json({
-        ok: false,
-        error: `Invalid response from PayZapi (HTTP ${upstream.status})`,
+      d = {};
+    }
+
+    // Fallback to POST /create with redirect_url if GET fails or omits order_id
+    if (!upstream.ok || d.ok === false || !d.order_id) {
+      upstream = await fetch(`${baseUrl}/create`, {
+        method: "POST",
+        headers: {
+          "x-api-key": apiKey,
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          amount,
+          payment_provider: "fampay",
+          redirect_url: driveUrl,
+        }),
       });
+
+      rawText = await upstream.text();
+      try {
+        d = rawText ? JSON.parse(rawText) : {};
+      } catch {
+        return res.status(502).json({
+          ok: false,
+          error: `Invalid response from PayZapi (HTTP ${upstream.status})`,
+        });
+      }
     }
 
     if (!upstream.ok || d.ok === false || !d.order_id) {
