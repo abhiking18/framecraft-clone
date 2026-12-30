@@ -2,10 +2,7 @@
   "name": "framecraft-clone",
   "version": "1.0.0",
   "private": true,
-  "description": "FRAMECRAFT — 3D Science Shorts Skill Pack with FamApp UPI backend proxy",
-  "scripts": {
-    "start": "node server.js"
-  },
+  "description": "FRAMECRAFT — 3D Science Shorts Skill Pack with Vercel PayZapi serverless proxy",
   "engines": {
     "node": ">=20.0.0"
   }

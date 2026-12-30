@@ -139,7 +139,7 @@
       if (remainingSec <= 0) {
         showErrorState(
           "Order Expired",
-          "This payment session has expired. Generate a fresh ₹69 order to continue."
+          "This payment session has expired. Generate a fresh order to continue."
         );
       }
     }
@@ -147,12 +147,6 @@
     tick();
     expiryTimer = setInterval(tick, 1000);
   }
-
-  const API_BASE =
-    window.location.origin === "http://localhost:3000" ||
-    window.location.origin === "http://127.0.0.1:3000"
-      ? ""
-      : "http://localhost:3000";
 
   function startStatusPolling(orderId) {
     if (pollTimer) clearInterval(pollTimer);
@@ -163,7 +157,7 @@
       }
       try {
         const res = await fetch(
-          `${API_BASE}/api/pay/status?order_id=${encodeURIComponent(orderId)}`
+          `/api/pay/status?order_id=${encodeURIComponent(orderId)}`
         );
         const data = await res.json();
         if (data.verified === true) {
@@ -192,7 +186,7 @@
     activeOrderId = null;
     showView("loading");
 
-    const createUrl = `${API_BASE}/api/pay/create`;
+    const createUrl = "/api/pay/create";
     try {
       const res = await fetch(createUrl, {
         method: "POST",
@@ -204,7 +198,7 @@
       try {
         data = rawText ? JSON.parse(rawText) : {};
       } catch {
-        const msg = `Invalid JSON response (HTTP ${res.status}) from ${createUrl}. Make sure the site is running via "node server.js" on http://localhost:3000.`;
+        const msg = `Invalid JSON response (HTTP ${res.status}) from ${createUrl}.`;
         console.error("[PayZapi create]", msg, rawText.slice(0, 200));
         showErrorState(`Server Error (HTTP ${res.status})`, msg);
         return;
@@ -218,8 +212,8 @@
       }
 
       activeOrderId = data.order_id;
-      const payableNum = Number(data.payable_amount ?? data.amount ?? 69);
-      amountEl.textContent = `₹${Number.isFinite(payableNum) ? payableNum.toFixed(2) : "69.00"}`;
+      const payableNum = Number(data.payable_amount ?? data.amount ?? 1);
+      amountEl.textContent = `₹${Number.isFinite(payableNum) ? payableNum.toFixed(2) : "1.00"}`;
       orderIdEl.textContent = data.order_id;
 
       const qrCenterEl = qrImgEl.closest(".qr-center");
@@ -242,6 +236,7 @@
       if (data.payment_url) {
         hostedLinkEl.href = data.payment_url;
         hostedLinkEl.hidden = false;
+        window.open(data.payment_url, "_blank", "noopener,noreferrer");
       } else {
         hostedLinkEl.hidden = true;
       }
@@ -251,12 +246,11 @@
       startStatusPolling(data.order_id);
     } catch (err) {
       const detail = err?.message || String(err);
-      const hint =
-        window.location.protocol === "file:"
-          ? 'Opened via file:// — run "node server.js" and open http://localhost:3000.'
-          : `Request to ${createUrl} failed (${detail}). Make sure "node server.js" is running.`;
       console.error("[PayZapi create] network error:", detail, err);
-      showErrorState("Connection Error", hint);
+      showErrorState(
+        "Connection Error",
+        `Request to ${createUrl} failed (${detail}).`
+      );
     }
   }
 
