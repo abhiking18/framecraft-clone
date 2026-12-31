@@ -239,17 +239,6 @@
           </div>
         </div>
       </div>
-
-      <div id="pending-order-bar" class="pending-order-bar" hidden>
-        <div class="pending-order-info">
-          <span class="pulse-dot" aria-hidden="true"></span>
-          <span id="pending-order-label">Pending UPI order</span>
-        </div>
-        <div class="pending-order-actions">
-          <button type="button" id="resume-order-btn" class="pending-resume-btn">Check</button>
-          <button type="button" id="dismiss-order-btn" class="pending-dismiss-btn" aria-label="Dismiss pending order">✕</button>
-        </div>
-      </div>
     `;
     while (wrapper.firstElementChild) {
       document.body.appendChild(wrapper.firstElementChild);
@@ -298,11 +287,6 @@
   const driveCountdownEl = document.getElementById("drive-countdown");
   const openDriveBtn = document.getElementById("open-drive-btn");
   const successCloseBtn = document.getElementById("success-close-btn");
-
-  const pendingBar = document.getElementById("pending-order-bar");
-  const pendingLabel = document.getElementById("pending-order-label");
-  const resumeOrderBtn = document.getElementById("resume-order-btn");
-  const dismissOrderBtn = document.getElementById("dismiss-order-btn");
 
   let activeOrderId = null;
   let activeProductId = "science-shorts";
@@ -376,16 +360,6 @@
     } catch {
       // Ignore storage errors
     }
-    if (pendingBar) pendingBar.hidden = true;
-  }
-
-  function showPendingBar(order) {
-    if (!pendingBar || !order) return;
-    const product = getProductConfig(order.productId);
-    if (pendingLabel) {
-      pendingLabel.textContent = `Pending ₹${product.amount} order (${order.orderId.slice(0, 10)}…)`;
-    }
-    pendingBar.hidden = false;
   }
 
   function clearAllTimers() {
@@ -720,7 +694,6 @@
   window.addEventListener("focus", handleTabReturn);
 
   function openModal(productId) {
-    if (pendingBar) pendingBar.hidden = true;
     modal.hidden = false;
     document.body.style.overflow = "hidden";
     closeBtn.focus();
@@ -729,11 +702,9 @@
 
   function closeModal() {
     clearAllTimers();
-    const saved = getSavedOrder();
     activeOrderId = null;
     modal.hidden = true;
     document.body.style.overflow = "";
-    if (saved) showPendingBar(saved);
   }
 
   openBtns.forEach((btn) => {
@@ -766,22 +737,6 @@
     });
   }
 
-  if (resumeOrderBtn) {
-    resumeOrderBtn.addEventListener("click", () => {
-      const saved = getSavedOrder();
-      if (!saved) return;
-      activeProductId = saved.productId;
-      activeOrderId = saved.orderId;
-      checkOrderStatus(saved.orderId, saved.productId, true);
-    });
-  }
-
-  if (dismissOrderBtn) {
-    dismissOrderBtn.addEventListener("click", () => {
-      clearSavedOrder();
-    });
-  }
-
   closeBtn.addEventListener("click", closeModal);
   errorCloseBtn.addEventListener("click", closeModal);
   successCloseBtn.addEventListener("click", closeModal);
@@ -799,11 +754,10 @@
     }
   });
 
-  // If user returns to the site with a pending order in localStorage, show resume bar & check
+  // If user returns to the site with an order in localStorage, check quietly
   const savedOrder = getSavedOrder();
   if (savedOrder) {
     activeProductId = savedOrder.productId;
-    showPendingBar(savedOrder);
     checkOrderStatus(savedOrder.orderId, savedOrder.productId, false);
   }
 })();
