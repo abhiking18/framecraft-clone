@@ -1,6 +1,8 @@
 const { URL } = require("node:url");
 const { getProduct } = require("./_products");
 
+const UPSTREAM_TIMEOUT_MS = 12000;
+
 function extractUpiFromQrUrl(qrImageUrl) {
   if (!qrImageUrl || typeof qrImageUrl !== "string") return null;
   try {
@@ -13,6 +15,26 @@ function extractUpiFromQrUrl(qrImageUrl) {
     return null;
   }
   return null;
+}
+
+function extractUpiId(upiLink) {
+  if (!upiLink || typeof upiLink !== "string") return null;
+  try {
+    const parsed = new URL(upiLink);
+    return parsed.searchParams.get("pa") || null;
+  } catch {
+    return null;
+  }
+}
+
+async function fetchWithTimeout(url, options = {}) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), UPSTREAM_TIMEOUT_MS);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 module.exports = async function handler(req, res) {
@@ -52,7 +74,7 @@ module.exports = async function handler(req, res) {
       driveUrl
     )}`;
 
-    let upstream = await fetch(getUrl, {
+    let upstream = await fetchWithTimeout(getUrl, {
       method: "GET",
       headers: {
         "x-api-key": apiKey,
@@ -70,7 +92,7 @@ module.exports = async function handler(req, res) {
 
     // Fallback to POST /create with redirect_url if GET fails or omits order_id
     if (!upstream.ok || d.ok === false || !d.order_id) {
-      upstream = await fetch(`${baseUrl}/create`, {
+      upstream = await fetchWithTimeout(`${baseUrl}/create`, {
         method: "POST",
         headers: {
           "x-api-key": apiKey,
@@ -90,7 +112,8 @@ module.exports = async function handler(req, res) {
       } catch {
         return res.status(502).json({
           ok: false,
-          error: `Invalid response from PayZapi (HTTP ${upstream.status})`,
+          retryable: true,
+          error: `Payment gateway returned an invalid response (HTTP ${upstream.status}).`,
         });
       }
     }
@@ -98,6 +121,7 @@ module.exports = async function handler(req, res) {
     if (!upstream.ok || d.ok === false || !d.order_id) {
       return res.status(upstream.status >= 400 ? upstream.status : 502).json({
         ok: false,
+        retryable: true,
         error: d.error || d.message || "Failed to create PayZapi order.",
       });
     }
@@ -105,20 +129,29 @@ module.exports = async function handler(req, res) {
     const qrData = d.qr_data || d.qr_image_url || d.qr_url || null;
     const upiLink =
       d.upi_link || d.upi_intent || extractUpiFromQrUrl(qrData) || null;
+    const upiId = d.upi_id || extractUpiId(upiLink) || null;
 
     return res.status(200).json({
       ok: true,
+      product_id: product.id,
+      product_name: product.name,
       order_id: d.order_id,
       payment_url: d.payment_url || null,
       upi_link: upiLink,
+      upi_id: upiId,
       qr_data: qrData,
       payable_amount: Number(d.payable_amount ?? d.amount ?? amount),
+      original_amount: product.originalAmount,
       expires_at: d.expires_at || null,
     });
   } catch (err) {
-    return res.status(500).json({
+    const isTimeout = err?.name === "AbortError";
+    return res.status(isTimeout ? 504 : 500).json({
       ok: false,
-      error: err.message || "Failed to connect to PayZapi.",
+      retryable: true,
+      error: isTimeout
+        ? "Payment gateway timed out. Please try again."
+        : err.message || "Failed to connect to PayZapi.",
     });
   }
 };

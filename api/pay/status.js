@@ -1,5 +1,17 @@
 const { getProduct } = require("./_products");
 
+const UPSTREAM_TIMEOUT_MS = 10000;
+
+async function fetchWithTimeout(url, options = {}) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), UPSTREAM_TIMEOUT_MS);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 module.exports = async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
 
@@ -34,7 +46,7 @@ module.exports = async function handler(req, res) {
       orderId
     )}&api_key=${encodeURIComponent(apiKey)}`;
 
-    const checkRes = await fetch(checkUrl, {
+    const checkRes = await fetchWithTimeout(checkUrl, {
       method: "GET",
       headers: {
         "x-api-key": apiKey,
@@ -50,6 +62,7 @@ module.exports = async function handler(req, res) {
       return res.status(502).json({
         ok: false,
         verified: false,
+        retryable: true,
         order_id: orderId,
         error: `Invalid response from PayZapi check (HTTP ${checkRes.status})`,
       });
@@ -59,6 +72,7 @@ module.exports = async function handler(req, res) {
       return res.status(checkRes.status >= 400 ? checkRes.status : 502).json({
         ok: false,
         verified: false,
+        retryable: true,
         order_id: orderId,
         status: c.status || "error",
         error: c.error || c.message || "Failed to check order status.",
@@ -73,7 +87,7 @@ module.exports = async function handler(req, res) {
         orderId
       )}&api_key=${encodeURIComponent(apiKey)}`;
 
-      const verifyRes = await fetch(verifyUrl, {
+      const verifyRes = await fetchWithTimeout(verifyUrl, {
         method: "GET",
         headers: {
           "x-api-key": apiKey,
@@ -101,6 +115,8 @@ module.exports = async function handler(req, res) {
         return res.status(200).json({
           ok: true,
           verified: true,
+          product_id: product.id,
+          product_name: product.name,
           order_id: v.order_id || c.order_id || orderId,
           status: v.status || c.status || "completed",
           utr: v.utr || c.utr || null,
@@ -112,16 +128,21 @@ module.exports = async function handler(req, res) {
     return res.status(200).json({
       ok: true,
       verified: false,
+      product_id: product.id,
       order_id: c.order_id || orderId,
       status: c.status || "pending",
       utr: c.utr || null,
     });
   } catch (err) {
-    return res.status(500).json({
+    const isTimeout = err?.name === "AbortError";
+    return res.status(isTimeout ? 504 : 500).json({
       ok: false,
       verified: false,
+      retryable: true,
       order_id: orderId,
-      error: err.message || "Failed to verify PayZapi order.",
+      error: isTimeout
+        ? "Verification timed out. Retrying..."
+        : err.message || "Failed to verify PayZapi order.",
     });
   }
 };
