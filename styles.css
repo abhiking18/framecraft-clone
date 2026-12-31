@@ -601,6 +601,10 @@ input {
   aspect-ratio: 9 / 16;
 }
 
+.card__img-box--square {
+  aspect-ratio: 1 / 1;
+}
+
 .card__img img,
 .card__img video {
   display: block;
