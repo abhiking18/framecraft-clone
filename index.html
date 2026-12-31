@@ -44,10 +44,11 @@
         <nav aria-label="Primary" class="main-nav">
           <a href="#samples" class="nav-link">Samples</a>
           <a href="#steps" class="nav-link">Steps</a>
+          <a href="#animation-bundle" class="nav-link">3D Bundle</a>
           <a href="#pricing" class="nav-link">Buy</a>
         </nav>
 
-        <button type="button" class="header-cta open-checkout-btn" id="header-buy-btn">
+        <button type="button" class="header-cta open-checkout-btn" id="header-buy-btn" data-product="science-shorts">
           BUY — ₹69
         </button>
       </div>
@@ -77,7 +78,7 @@
             <span class="price-strike hero-price-was">₹229</span>
             <span class="save-badge">SAVE 70% TODAY</span>
           </div>
-          <button type="button" class="hero-cta open-checkout-btn" id="hero-buy-btn">
+          <button type="button" class="hero-cta open-checkout-btn" id="hero-buy-btn" data-product="science-shorts">
             BUY &amp; DOWNLOAD — ₹69
           </button>
         </div>
@@ -181,17 +182,101 @@
         </div>
       </section>
 
+      <!-- LWR Animation Bundle Section -->
+      <section id="animation-bundle" class="bundle-section reveal is-visible">
+        <div class="samples-header">
+          <h2 class="section-heading">
+            LWR 3D ANIMATION <span class="text-red">BUNDLE</span>
+          </h2>
+          <p class="samples-meta">6 WORKSHOPS • 6 SKILL.MD • 329.6 MB ZIP</p>
+        </div>
+
+        <div class="bundle-grid">
+          <div class="bundle-media">
+            <div class="bundle-video-frame">
+              <video
+                src="videos/lwr-mill.mp4"
+                poster="assets/lwr-mill-cover.webp"
+                autoplay
+                muted
+                loop
+                playsinline
+                preload="metadata"
+                disablepictureinpicture
+                class="bundle-video"
+                aria-label="The Mill 96-frame Blender reveal sample"
+              ></video>
+            </div>
+            <div class="sample-caption">
+              <h3 class="sample-title">The Mill — 96-Frame Blender Reveal</h3>
+              <span class="sample-index">INCLUDED</span>
+            </div>
+          </div>
+
+          <div class="bundle-details">
+            <div class="bundle-badge-row">
+              <span class="save-badge">NEW DROP • 87% OFF</span>
+              <span class="bundle-size-tag">BLENDER + AI SKILLS</span>
+            </div>
+
+            <h3 class="bundle-title">
+              COMPLETE 3D STORYTELLING &amp; ANIMATION KIT
+            </h3>
+            <p class="bundle-desc">
+              Master silent 3D shorts, character acting, camera reveals, lighting &amp; physics. Includes 6 modular AI <code>SKILL.md</code> agents, <code>.blend</code> rigs (Rain v4, RobotExpressive), PDF/HTML guides, and <em>The Mill</em> project files.
+            </p>
+
+            <ul class="bundle-modules" aria-label="Included workshops">
+              <li class="bundle-module-item"><span>01</span> Story Hooks</li>
+              <li class="bundle-module-item"><span>02</span> Character Acting</li>
+              <li class="bundle-module-item"><span>03</span> Camera Direction</li>
+              <li class="bundle-module-item"><span>04</span> World Building</li>
+              <li class="bundle-module-item"><span>05</span> Lighting &amp; Materials</li>
+              <li class="bundle-module-item"><span>06</span> VFX &amp; Physics</li>
+            </ul>
+
+            <div class="bundle-buy-bar">
+              <div class="bundle-price-left">
+                <span class="bundle-price-now">₹39</span>
+                <span class="price-strike bundle-price-was">₹299</span>
+              </div>
+              <button
+                type="button"
+                class="hero-cta bundle-cta open-checkout-btn"
+                id="bundle-buy-btn"
+                data-product="lwr-animation"
+              >
+                BUY BUNDLE — ₹39
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <!-- Pricing Section -->
       <section id="pricing" class="pricing-section reveal is-visible">
-        <div class="pricing-box">
-          <p class="pricing-eyebrow">70% OFF • ONE-TIME</p>
-          <div class="pricing-amounts">
-            <span class="pricing-now">₹69</span>
-            <span class="price-strike pricing-was">₹229</span>
+        <div class="pricing-grid">
+          <div class="pricing-box">
+            <p class="pricing-eyebrow">3D SCIENCE SHORTS • 70% OFF</p>
+            <div class="pricing-amounts">
+              <span class="pricing-now">₹69</span>
+              <span class="price-strike pricing-was">₹229</span>
+            </div>
+            <button type="button" class="pricing-cta open-checkout-btn" id="pricing-buy-btn" data-product="science-shorts">
+              GET SKILL.MD — ₹69
+            </button>
           </div>
-          <button type="button" class="pricing-cta open-checkout-btn" id="pricing-buy-btn">
-            GET SKILL.MD — ₹69
-          </button>
+
+          <div class="pricing-box pricing-box-featured">
+            <p class="pricing-eyebrow">LWR ANIMATION ZIP • 87% OFF</p>
+            <div class="pricing-amounts">
+              <span class="pricing-now">₹39</span>
+              <span class="price-strike pricing-was">₹299</span>
+            </div>
+            <button type="button" class="pricing-cta open-checkout-btn" id="pricing-bundle-btn" data-product="lwr-animation">
+              GET ZIP BUNDLE — ₹39
+            </button>
+          </div>
         </div>
       </section>
     </main>
@@ -250,7 +335,7 @@
       <div class="checkout-state checkout-loading" id="checkout-loading">
         <div class="spinner" aria-hidden="true"></div>
         <h2 class="modal-title">Creating UPI Order...</h2>
-        <p class="modal-subtitle">
+        <p class="modal-subtitle" id="checkout-loading-subtitle">
           Generating your live ₹69 FamPay QR code and payment session.
         </p>
       </div>
@@ -259,9 +344,9 @@
       <div class="modal-content" id="checkout-payment" hidden>
         <div class="modal-header">
           <div class="modal-badge-row">
-            <span class="modal-off">70% OFF</span>
+            <span class="modal-off" id="modal-discount-off">70% OFF</span>
             <span class="text-muted">•</span>
-            <span class="price-strike text-muted tabular-nums">₹229</span>
+            <span class="price-strike text-muted tabular-nums" id="modal-discount-was">₹229</span>
           </div>
           <h2 id="checkout-modal-title" class="modal-title">
             Pay <span id="payzapi-amount" class="text-red tabular-nums">₹69.00</span>
@@ -356,7 +441,7 @@
 
         <h2 class="success-title">Payment Verified!</h2>
 
-        <ul class="success-pack-list" aria-label="Included in Google Drive pack">
+        <ul id="success-pack-list" class="success-pack-list" aria-label="Included in Google Drive pack">
           <li class="success-pack-item">
             <span class="success-pack-file">1_GUIDE.pdf</span>
             <span class="success-pack-desc">5-step quick-start guide</span>

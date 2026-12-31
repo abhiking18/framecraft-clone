@@ -1,7 +1,52 @@
 (() => {
-  const DEFAULT_DRIVE_URL =
-    "https://drive.google.com/drive/folders/1DqZUKFppyFybNnCZoedPv1bFt3cSe20b";
-  const STORAGE_ORDER_KEY = "framecraft_active_order_id";
+  const PRODUCTS = {
+    "science-shorts": {
+      id: "science-shorts",
+      amount: 69,
+      originalAmount: 229,
+      discountLabel: "70% OFF",
+      driveUrl:
+        "https://drive.google.com/drive/folders/1DqZUKFppyFybNnCZoedPv1bFt3cSe20b",
+      ctaText: "Open Skill Pack on Google Drive →",
+      packItems: [
+        { file: "1_GUIDE.pdf", desc: "5-step quick-start guide" },
+        { file: "2_SKILL.md", desc: "Claude skill file" },
+        {
+          file: "3_FLOW_AI_PROMPTS",
+          desc: "Copy-paste Flow AI Agent Mode & editing prompts",
+        },
+      ],
+    },
+    "lwr-animation": {
+      id: "lwr-animation",
+      amount: 39,
+      originalAmount: 299,
+      discountLabel: "87% OFF",
+      driveUrl:
+        "https://drive.google.com/file/d/1kVrsgQW1uzjzviE7tQOyLrNaqY9WqU-q/view?usp=drivesdk",
+      ctaText: "Download Animation Bundle ZIP →",
+      packItems: [
+        {
+          file: "LWR_Bundle.zip",
+          desc: "329.6 MB complete 6-workshop Blender ZIP",
+        },
+        {
+          file: "6x SKILL.md",
+          desc: "Story, Acting, Camera, World, Lighting & VFX skills",
+        },
+        {
+          file: "07 - The Mill",
+          desc: ".blend rigs, RobotExpressive.glb, guides & MP4",
+        },
+      ],
+    },
+  };
+
+  function getProductConfig(productId) {
+    return PRODUCTS[productId] || PRODUCTS["science-shorts"];
+  }
+
+  const STORAGE_ORDER_KEY = "framecraft_active_order";
 
   const modal = document.getElementById("checkout-modal");
   const modalCard = document.getElementById("checkout-modal-card");
@@ -9,10 +54,13 @@
   const openBtns = document.querySelectorAll(".open-checkout-btn");
 
   const loadingView = document.getElementById("checkout-loading");
+  const loadingSubtitleEl = document.getElementById("checkout-loading-subtitle");
   const paymentView = document.getElementById("checkout-payment");
   const errorView = document.getElementById("checkout-error");
   const successView = document.getElementById("checkout-success-screen");
 
+  const discountOffEl = document.getElementById("modal-discount-off");
+  const discountWasEl = document.getElementById("modal-discount-was");
   const amountEl = document.getElementById("payzapi-amount");
   const orderIdEl = document.getElementById("payzapi-order-id");
   const qrImgEl = document.getElementById("payzapi-qr-img");
@@ -25,6 +73,7 @@
   const retryBtn = document.getElementById("retry-order-btn");
   const errorCloseBtn = document.getElementById("error-close-btn");
 
+  const successPackListEl = document.getElementById("success-pack-list");
   const successOrderIdEl = document.getElementById("success-order-id");
   const successUtrEl = document.getElementById("success-utr");
   const driveCountdownEl = document.getElementById("drive-countdown");
@@ -32,13 +81,14 @@
   const successCloseBtn = document.getElementById("success-close-btn");
 
   let activeOrderId = null;
+  let activeProductId = "science-shorts";
   let pollTimer = null;
   let expiryTimer = null;
   let redirectTimer = null;
   let isCheckingStatus = false;
 
-  // Ensure all sample videos autoplay muted in loop
-  document.querySelectorAll(".sample-video").forEach((video) => {
+  // Ensure all sample & bundle videos autoplay muted in loop
+  document.querySelectorAll(".sample-video, .bundle-video").forEach((video) => {
     video.muted = true;
     const playPromise = video.play();
     if (playPromise && typeof playPromise.catch === "function") {
@@ -65,25 +115,37 @@
     revealEls.forEach((el) => el.classList.add("is-visible"));
   }
 
-  function saveActiveOrderId(orderId) {
+  function saveActiveOrder(orderId, productId) {
     try {
       if (orderId) {
-        localStorage.setItem(STORAGE_ORDER_KEY, orderId);
+        localStorage.setItem(
+          STORAGE_ORDER_KEY,
+          JSON.stringify({ orderId, productId })
+        );
       }
     } catch {
       // Ignore storage errors in restricted browsing modes
     }
   }
 
-  function getSavedOrderId() {
+  function getSavedOrder() {
     try {
-      return localStorage.getItem(STORAGE_ORDER_KEY);
+      const raw = localStorage.getItem(STORAGE_ORDER_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.orderId) {
+        return {
+          orderId: parsed.orderId,
+          productId: parsed.productId || "science-shorts",
+        };
+      }
+      return null;
     } catch {
       return null;
     }
   }
 
-  function clearSavedOrderId() {
+  function clearSavedOrder() {
     try {
       localStorage.removeItem(STORAGE_ORDER_KEY);
     } catch {
@@ -114,24 +176,58 @@
     modal.scrollTop = 0;
   }
 
+  function applyProductToModal(productId) {
+    const product = getProductConfig(productId);
+    if (loadingSubtitleEl) {
+      loadingSubtitleEl.textContent = `Generating your live ₹${product.amount} FamPay QR code and payment session.`;
+    }
+    if (discountOffEl) discountOffEl.textContent = product.discountLabel;
+    if (discountWasEl) discountWasEl.textContent = `₹${product.originalAmount}`;
+    if (qrImgEl) qrImgEl.alt = `Scan to pay ₹${product.amount}`;
+  }
+
+  function renderSuccessPackList(product) {
+    if (!successPackListEl) return;
+    successPackListEl.replaceChildren();
+    product.packItems.forEach((item) => {
+      const li = document.createElement("li");
+      li.className = "success-pack-item";
+
+      const fileSpan = document.createElement("span");
+      fileSpan.className = "success-pack-file";
+      fileSpan.textContent = item.file;
+
+      const descSpan = document.createElement("span");
+      descSpan.className = "success-pack-desc";
+      descSpan.textContent = item.desc;
+
+      li.appendChild(fileSpan);
+      li.appendChild(descSpan);
+      successPackListEl.appendChild(li);
+    });
+  }
+
   function showErrorState(title, message) {
     clearAllTimers();
-    clearSavedOrderId();
+    clearSavedOrder();
     activeOrderId = null;
     errorTitleEl.textContent = title;
     errorMsgEl.textContent = message;
     showView("error");
   }
 
-  function showVerifiedSuccess(orderId, utr, driveUrl) {
+  function showVerifiedSuccess(orderId, utr, driveUrl, productId) {
     clearAllTimers();
-    clearSavedOrderId();
+    clearSavedOrder();
     activeOrderId = null;
 
-    const targetDriveUrl = driveUrl || DEFAULT_DRIVE_URL;
+    const product = getProductConfig(productId || activeProductId);
+    const targetDriveUrl = driveUrl || product.driveUrl;
+    renderSuccessPackList(product);
     successOrderIdEl.textContent = orderId || "—";
     successUtrEl.textContent = utr || "Verified";
     openDriveBtn.href = targetDriveUrl;
+    openDriveBtn.textContent = product.ctaText;
 
     if (modal.hidden) {
       modal.hidden = false;
@@ -154,7 +250,7 @@
     }, 1000);
   }
 
-  function startExpiryCountdown(expiresAt) {
+  function startExpiryCountdown(expiresAt, productId) {
     if (!expiresAt) {
       expiryEl.textContent = "10:00";
       return;
@@ -166,6 +262,8 @@
       return;
     }
 
+    const product = getProductConfig(productId);
+
     function tick() {
       const remainingSec = Math.max(0, Math.floor((expiryMs - Date.now()) / 1000));
       const mins = String(Math.floor(remainingSec / 60)).padStart(2, "0");
@@ -175,7 +273,7 @@
       if (remainingSec <= 0) {
         showErrorState(
           "Order Expired",
-          "This payment session has expired. Generate a fresh ₹69 order to continue."
+          `This payment session has expired. Generate a fresh ₹${product.amount} order to continue.`
         );
       }
     }
@@ -184,19 +282,23 @@
     expiryTimer = setInterval(tick, 1000);
   }
 
-  async function checkOrderStatus(orderId) {
+  async function checkOrderStatus(orderId, productId) {
+    const resolvedProductId = productId || activeProductId;
     if (!orderId || isCheckingStatus) return;
     isCheckingStatus = true;
     try {
       const res = await fetch(
-        `/api/pay/status?order_id=${encodeURIComponent(orderId)}`
+        `/api/pay/status?order_id=${encodeURIComponent(
+          orderId
+        )}&product=${encodeURIComponent(resolvedProductId)}`
       );
       const data = await res.json();
       if (data.verified === true) {
         showVerifiedSuccess(
           data.order_id || orderId,
           data.utr,
-          data.drive_url
+          data.drive_url,
+          resolvedProductId
         );
         return;
       }
@@ -218,21 +320,26 @@
     }
   }
 
-  function startStatusPolling(orderId) {
+  function startStatusPolling(orderId, productId) {
     if (pollTimer) clearInterval(pollTimer);
     pollTimer = setInterval(() => {
       if (modal.hidden || activeOrderId !== orderId) {
         clearAllTimers();
         return;
       }
-      checkOrderStatus(orderId);
+      checkOrderStatus(orderId, productId);
     }, 3000);
   }
 
-  async function createPayZapiOrder() {
+  async function createPayZapiOrder(productId) {
+    const resolvedProductId = productId || activeProductId || "science-shorts";
+    activeProductId = resolvedProductId;
+    const product = getProductConfig(resolvedProductId);
+
     clearAllTimers();
-    clearSavedOrderId();
+    clearSavedOrder();
     activeOrderId = null;
+    applyProductToModal(resolvedProductId);
     showView("loading");
 
     const createUrl = "/api/pay/create";
@@ -240,6 +347,7 @@
       const res = await fetch(createUrl, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ product: resolvedProductId }),
       });
 
       const rawText = await res.text();
@@ -261,10 +369,14 @@
       }
 
       activeOrderId = data.order_id;
-      saveActiveOrderId(data.order_id);
+      saveActiveOrder(data.order_id, resolvedProductId);
 
-      const payableNum = Number(data.payable_amount ?? data.amount ?? 69);
-      amountEl.textContent = `₹${Number.isFinite(payableNum) ? payableNum.toFixed(2) : "69.00"}`;
+      const payableNum = Number(
+        data.payable_amount ?? data.amount ?? product.amount
+      );
+      amountEl.textContent = `₹${
+        Number.isFinite(payableNum) ? payableNum.toFixed(2) : product.amount.toFixed(2)
+      }`;
       orderIdEl.textContent = data.order_id;
 
       const qrCenterEl = qrImgEl.closest(".qr-center");
@@ -293,8 +405,8 @@
       }
 
       showView("payment");
-      startExpiryCountdown(data.expires_at);
-      startStatusPolling(data.order_id);
+      startExpiryCountdown(data.expires_at, resolvedProductId);
+      startStatusPolling(data.order_id, resolvedProductId);
     } catch (err) {
       const detail = err?.message || String(err);
       console.error("[PayZapi create] network error:", detail, err);
@@ -309,20 +421,25 @@
     if (document.visibilityState && document.visibilityState !== "visible") {
       return;
     }
-    const orderIdToCheck = activeOrderId || getSavedOrderId();
-    if (orderIdToCheck) {
-      checkOrderStatus(orderIdToCheck);
+    if (activeOrderId) {
+      checkOrderStatus(activeOrderId, activeProductId);
+      return;
+    }
+    const saved = getSavedOrder();
+    if (saved) {
+      activeProductId = saved.productId;
+      checkOrderStatus(saved.orderId, saved.productId);
     }
   }
 
   document.addEventListener("visibilitychange", handleTabReturn);
   window.addEventListener("focus", handleTabReturn);
 
-  function openModal() {
+  function openModal(productId) {
     modal.hidden = false;
     document.body.style.overflow = "hidden";
     closeBtn.focus();
-    createPayZapiOrder();
+    createPayZapiOrder(productId);
   }
 
   function closeModal() {
@@ -333,13 +450,16 @@
   }
 
   openBtns.forEach((btn) => {
-    btn.addEventListener("click", openModal);
+    btn.addEventListener("click", () => {
+      const productId = btn.dataset.product || "science-shorts";
+      openModal(productId);
+    });
   });
 
   closeBtn.addEventListener("click", closeModal);
   errorCloseBtn.addEventListener("click", closeModal);
   successCloseBtn.addEventListener("click", closeModal);
-  retryBtn.addEventListener("click", createPayZapiOrder);
+  retryBtn.addEventListener("click", () => createPayZapiOrder(activeProductId));
 
   modal.addEventListener("click", (e) => {
     if (!modalCard.contains(e.target)) {
@@ -354,8 +474,9 @@
   });
 
   // If user returns to the site with a pending order in localStorage, check immediately
-  const savedOrder = getSavedOrderId();
+  const savedOrder = getSavedOrder();
   if (savedOrder) {
-    checkOrderStatus(savedOrder);
+    activeProductId = savedOrder.productId;
+    checkOrderStatus(savedOrder.orderId, savedOrder.productId);
   }
 })();

@@ -1,5 +1,4 @@
-const DEFAULT_DRIVE_URL =
-  "https://drive.google.com/drive/folders/1DqZUKFppyFybNnCZoedPv1bFt3cSe20b";
+const { getProduct } = require("./_products");
 
 module.exports = async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
@@ -20,10 +19,15 @@ module.exports = async function handler(req, res) {
     });
   }
 
+  const requestedProduct = String(
+    req.query?.product || "science-shorts"
+  ).trim();
+  const product = getProduct(requestedProduct);
+
   const baseUrl = (
     process.env.PAYZAPI_BASE_URL || "https://payzapi.in/api/v1"
   ).replace(/\/+$/, "");
-  const driveUrl = process.env.DRIVE_PACK_URL || DEFAULT_DRIVE_URL;
+  const driveUrl = product.driveUrl;
 
   try {
     const checkUrl = `${baseUrl}/check?order_id=${encodeURIComponent(

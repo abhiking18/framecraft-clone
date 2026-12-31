@@ -1,7 +1,5 @@
 const { URL } = require("node:url");
-
-const DEFAULT_DRIVE_URL =
-  "https://drive.google.com/drive/folders/1DqZUKFppyFybNnCZoedPv1bFt3cSe20b";
+const { getProduct } = require("./_products");
 
 function extractUpiFromQrUrl(qrImageUrl) {
   if (!qrImageUrl || typeof qrImageUrl !== "string") return null;
@@ -24,14 +22,28 @@ module.exports = async function handler(req, res) {
     return res.status(405).json({ ok: false, error: "Method Not Allowed" });
   }
 
+  let body = req.body;
+  if (typeof body === "string") {
+    try {
+      body = JSON.parse(body);
+    } catch {
+      body = {};
+    }
+  }
+
+  const requestedProduct = String(
+    body?.product || req.query?.product || "science-shorts"
+  ).trim();
+  const product = getProduct(requestedProduct);
+
   const apiKey =
     process.env.PAYZAPI_API_KEY || "fam_live_92ca12bca57e17c44157f343f3017773";
 
   const baseUrl = (
     process.env.PAYZAPI_BASE_URL || "https://payzapi.in/api/v1"
   ).replace(/\/+$/, "");
-  const amount = Number(process.env.PRODUCT_AMOUNT || 69);
-  const driveUrl = process.env.DRIVE_PACK_URL || DEFAULT_DRIVE_URL;
+  const amount = product.amount;
+  const driveUrl = product.driveUrl;
 
   try {
     const getUrl = `${baseUrl}/fampay/create?amount=${encodeURIComponent(
