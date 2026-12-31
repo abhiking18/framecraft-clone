@@ -8,196 +8,192 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23D41728'/%3E%3Ctext x='16' y='24' text-anchor='middle' font-family='Impact,Arial,sans-serif' font-size='22' fill='%23F4F1EA'%3EF%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@700;800&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="page-shell">
-    <!-- Top Marquee Bar -->
-    <div class="marquee-bar" aria-label="Current offers">
-      <div class="animate-marquee">
-        <span class="marquee-item" aria-hidden="true">SCIENCE SHORTS ₹69  •  3D ANIMATION BUNDLE ₹39  •  INSTANT UPI UNLOCK</span>
-        <span class="marquee-item" aria-hidden="true">SCIENCE SHORTS ₹69  •  3D ANIMATION BUNDLE ₹39  •  INSTANT UPI UNLOCK</span>
-        <span class="marquee-item" aria-hidden="true">SCIENCE SHORTS ₹69  •  3D ANIMATION BUNDLE ₹39  •  INSTANT UPI UNLOCK</span>
-        <span class="marquee-item" aria-hidden="true">SCIENCE SHORTS ₹69  •  3D ANIMATION BUNDLE ₹39  •  INSTANT UPI UNLOCK</span>
+  <div class="ann">Pay once and get instant access.</div>
+
+  <div class="hdr-wrap">
+    <header class="hdr">
+      <nav aria-label="Primary" class="hdr__nav">
+        <a href="index.html" class="nav-pill is-active">Home</a>
+        <a href="science-shorts.html" class="nav-pill">Science Shorts</a>
+        <a href="animation-bundle.html" class="nav-pill">3D Animation</a>
+      </nav>
+      <a href="#skills" class="mobile-menu-link">Skills</a>
+
+      <a href="index.html" class="logo" aria-label="FRAMECRAFT Home">
+        <span class="brand-f" aria-hidden="true">F</span>
+        <span class="brand-wordmark">FRAMECRAFT</span>
+      </a>
+
+      <div class="hdr__acts">
+        <a href="#skills" class="ic-btn">Browse Skills</a>
+      </div>
+    </header>
+  </div>
+
+  <section class="hero">
+    <div class="wrap hero__in">
+      <h1 class="h-xl">Premium 3D reel skills at prices you'll love</h1>
+      <p class="lead">Reusable SKILL.md packs and Blender bundles, ready minutes after you pay.</p>
+
+      <div class="chips">
+        <a href="science-shorts.html" class="chip">Science Shorts • ₹69</a>
+        <a href="animation-bundle.html" class="chip">3D Animation • ₹39</a>
+        <a href="#how-it-works" class="chip">How It Works</a>
+      </div>
+
+      <div class="hero-media-card">
+        <div class="hero-media-inner">
+          <img src="assets/hub-hero.jpg" alt="FrameCraft 3D Reel Skill Packs" class="hero-media-img" />
+        </div>
       </div>
     </div>
 
-    <!-- Sticky Header -->
-    <header class="site-header">
-      <div class="header-inner">
-        <a href="index.html" aria-label="FRAMECRAFT Home" class="brand-link">
-          <span class="brand-mark">
-            <span class="brand-f" aria-hidden="true">F</span>
-            <span class="brand-wordmark">
-              <span class="text-light">FRAME</span><span class="text-red">CRAFT</span>
-            </span>
-          </span>
-        </a>
+    <div class="waves" aria-hidden="true">
+      <div class="wave-layer wave-layer--1"></div>
+      <div class="wave-layer wave-layer--2"></div>
+      <div class="wave-layer wave-layer--3"></div>
+    </div>
+  </section>
 
-        <nav aria-label="Primary" class="main-nav">
-          <a href="index.html" class="nav-link is-active">All Skills</a>
-          <a href="science-shorts.html" class="nav-link">Science Shorts</a>
-          <a href="animation-bundle.html" class="nav-link">3D Animation</a>
-        </nav>
-
-        <a href="#skills" class="header-cta">
-          SKILLS
-        </a>
+  <main class="wrap wall">
+    <section id="skills" class="cat">
+      <div class="cat__top">
+        <h2 class="cat__h">Skill Packs</h2>
       </div>
-    </header>
 
-    <!-- Main Content -->
-    <main id="top" class="main-container">
-      <!-- Hero Section -->
-      <section class="hero-section">
-        <h1 class="hero-title">
-          VIRAL <span class="text-red">3D</span> REEL SKILLS.
-        </h1>
+      <div class="grid">
+        <article class="card">
+          <div class="card__top">
+            <span class="card__off">-70%</span>
+            <span class="card__tag">SKILL.MD + FLOW AI</span>
+          </div>
+          <div class="card__img">
+            <div class="card__img-box">
+              <img src="assets/hero-banner.png" alt="3D Science Shorts Skill Pack" />
+            </div>
+          </div>
+          <div class="card__txt">
+            <h3 class="card__t">
+              <a href="science-shorts.html" class="card__link">3D Science Shorts</a>
+            </h3>
+            <p class="card__s">Hindi scripts, 3D visuals &amp; SFX workflow.</p>
+          </div>
+          <div class="card__b">
+            <div class="price">
+              <span class="price__was">₹229</span>
+              <span class="price__now">₹69</span>
+            </div>
+            <button type="button" class="plus open-checkout-btn" data-product="science-shorts" aria-label="Buy 3D Science Shorts for ₹69">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            </button>
+          </div>
+        </article>
 
-        <div class="hero-banner-wrap">
-          <div class="hero-banner-aspect">
-            <img
-              src="assets/hub-hero.jpg"
-              alt="FrameCraft 3D Reel Skill Packs"
-              class="hero-banner-img"
-            />
+        <article class="card">
+          <div class="card__top">
+            <span class="card__off">-87%</span>
+            <span class="card__tag">6 WORKSHOPS • 329 MB ZIP</span>
+          </div>
+          <div class="card__img">
+            <div class="card__img-box">
+              <img src="assets/lwr-bundle-hero.jpg" alt="LWR 3D Animation Bundle" />
+            </div>
+          </div>
+          <div class="card__txt">
+            <h3 class="card__t">
+              <a href="animation-bundle.html" class="card__link">LWR 3D Animation Bundle</a>
+            </h3>
+            <p class="card__s">6 Blender skills, .blend rigs &amp; The Mill project.</p>
+          </div>
+          <div class="card__b">
+            <div class="price">
+              <span class="price__was">₹299</span>
+              <span class="price__now">₹39</span>
+            </div>
+            <button type="button" class="plus open-checkout-btn" data-product="lwr-animation" aria-label="Buy LWR 3D Animation Bundle for ₹39">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            </button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="how-it-works" class="cat">
+      <h2 class="cat__h h-mid">Yours in three quick steps</h2>
+
+      <div class="steps">
+        <div class="step">
+          <div class="step__i">01</div>
+          <div>
+            <h3>Pick it</h3>
+            <p>Choose your skill pack and tap buy.</p>
           </div>
         </div>
-
-        <div class="hero-price-bar">
-          <div class="hero-price-left">
-            <span class="save-badge">2 SKILL PACKS</span>
-            <span class="hub-subnote">Instant UPI • Google Drive</span>
+        <div class="step">
+          <div class="step__i">02</div>
+          <div>
+            <h3>Pay safely</h3>
+            <p>Scan QR or pay via any UPI app.</p>
           </div>
-          <a href="#skills" class="hero-cta">
-            CHOOSE SKILL →
-          </a>
         </div>
-      </section>
-
-      <!-- Dedicated Skill Pages -->
-      <section id="skills" class="catalog-section reveal is-visible">
-        <div class="samples-header">
-          <h2 class="section-heading">
-            SKILL <span class="text-red">PACKS</span>
-          </h2>
-          <p class="samples-meta">ONE SKILL PER PAGE</p>
+        <div class="step">
+          <div class="step__i">03</div>
+          <div>
+            <h3>Start using it</h3>
+            <p>Google Drive download unlocks right away.</p>
+          </div>
         </div>
-
-        <div class="catalog-grid">
-          <!-- Skill 01 -->
-          <article class="catalog-card">
-            <a href="science-shorts.html" class="catalog-cover-link" aria-label="Open 3D Science Shorts Skill">
-              <div class="catalog-cover-wrap">
-                <img
-                  src="assets/hero-banner.png"
-                  alt="3D Science Shorts Skill"
-                  class="catalog-cover-img"
-                />
-                <span class="catalog-index">01</span>
-              </div>
-            </a>
-
-            <div class="catalog-body">
-              <div class="catalog-top">
-                <span class="save-badge">70% OFF</span>
-                <span class="catalog-tag">SKILL.MD + FLOW AI</span>
-              </div>
-
-              <h3 class="catalog-title">3D Science Shorts</h3>
-              <p class="catalog-desc">Hindi scripts, 3D visuals &amp; SFX workflow.</p>
-
-              <div class="catalog-footer">
-                <div class="catalog-price-row">
-                  <span class="catalog-price-now">₹69</span>
-                  <span class="price-strike catalog-price-was">₹229</span>
-                </div>
-                <div class="catalog-actions">
-                  <a href="science-shorts.html" class="catalog-view-btn">Open →</a>
-                  <button
-                    type="button"
-                    class="catalog-buy-btn open-checkout-btn"
-                    data-product="science-shorts"
-                  >
-                    Buy — ₹69
-                  </button>
-                </div>
-              </div>
-            </div>
-          </article>
-
-          <!-- Skill 02 -->
-          <article class="catalog-card catalog-card-featured">
-            <a href="animation-bundle.html" class="catalog-cover-link" aria-label="Open LWR 3D Animation Bundle">
-              <div class="catalog-cover-wrap">
-                <img
-                  src="assets/lwr-bundle-hero.jpg"
-                  alt="LWR 3D Animation Bundle"
-                  class="catalog-cover-img"
-                />
-                <span class="catalog-index">02</span>
-              </div>
-            </a>
-
-            <div class="catalog-body">
-              <div class="catalog-top">
-                <span class="save-badge">87% OFF</span>
-                <span class="catalog-tag">6 WORKSHOPS • 329 MB ZIP</span>
-              </div>
-
-              <h3 class="catalog-title">LWR 3D Animation Bundle</h3>
-              <p class="catalog-desc">6 Blender skills, .blend rigs &amp; The Mill project.</p>
-
-              <div class="catalog-footer">
-                <div class="catalog-price-row">
-                  <span class="catalog-price-now">₹39</span>
-                  <span class="price-strike catalog-price-was">₹299</span>
-                </div>
-                <div class="catalog-actions">
-                  <a href="animation-bundle.html" class="catalog-view-btn">Open →</a>
-                  <button
-                    type="button"
-                    class="catalog-buy-btn open-checkout-btn"
-                    data-product="lwr-animation"
-                  >
-                    Buy — ₹39
-                  </button>
-                </div>
-              </div>
-            </div>
-          </article>
-        </div>
-      </section>
-    </main>
-
-    <!-- Footer -->
-    <footer class="site-footer">
-      <div class="footer-inner">
-        <div class="footer-left">
-          <span class="brand-mark brand-mark-sm">
-            <span class="brand-f brand-f-sm" aria-hidden="true">F</span>
-            <span class="brand-wordmark brand-wordmark-sm">
-              <span class="text-light">FRAME</span><span class="text-red">CRAFT</span>
-            </span>
-          </span>
-          <a
-            href="https://instagram.com/framecraft.skill"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="footer-ig-link"
-          >
-            @framecraft.skill
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon-arrow" aria-hidden="true">
-              <path d="M7 7h10v10"></path>
-              <path d="M7 17 17 7"></path>
-            </svg>
-          </a>
-        </div>
-        <p class="footer-copy">© 2026 FrameCraft</p>
       </div>
-    </footer>
+    </section>
+  </main>
+
+  <div class="waves waves--ftr" aria-hidden="true">
+    <div class="wave-layer wave-layer--1"></div>
+    <div class="wave-layer wave-layer--2"></div>
+    <div class="wave-layer wave-layer--3"></div>
   </div>
+
+  <footer class="ftr">
+    <div class="wrap ftr__in">
+      <div class="ftr__cols">
+        <div class="ftr__brand">
+          <a href="index.html" class="logo">
+            <span class="brand-f" aria-hidden="true">F</span>
+            <span class="brand-wordmark">FRAMECRAFT</span>
+          </a>
+          <p class="ftr__tag">Good tools, small prices, no waiting.</p>
+          <div class="ftr__social">
+            <a href="https://instagram.com/framecraft.skill" target="_blank" rel="noopener noreferrer" class="ftr__social-btn" aria-label="Instagram">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <div>
+          <h4>Skill Pages</h4>
+          <ul class="ftr__list">
+            <li><a href="science-shorts.html">3D Science Shorts — ₹69</a></li>
+            <li><a href="animation-bundle.html">LWR 3D Animation Bundle — ₹39</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4>Delivery</h4>
+          <ul class="ftr__list">
+            <li>Instant UPI Verification</li>
+            <li>Google Drive Download</li>
+            <li>@framecraft.skill</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="ftr__end">© 2026 FrameCraft. All rights reserved.</div>
+    </div>
+  </footer>
 
   <script src="app.js"></script>
 </body>

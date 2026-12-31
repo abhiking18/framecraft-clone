@@ -8,224 +8,207 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23D41728'/%3E%3Ctext x='16' y='24' text-anchor='middle' font-family='Impact,Arial,sans-serif' font-size='22' fill='%23F4F1EA'%3EF%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@700;800&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="page-shell">
-    <!-- Top Marquee Bar -->
-    <div class="marquee-bar" aria-label="Current offer">
-      <div class="animate-marquee">
-        <span class="marquee-item" aria-hidden="true">70% OFF  •  ₹229 → ₹69 ONLY  •  INSTANT SKILL.MD  •  ONE-TIME PAYMENT</span>
-        <span class="marquee-item" aria-hidden="true">70% OFF  •  ₹229 → ₹69 ONLY  •  INSTANT SKILL.MD  •  ONE-TIME PAYMENT</span>
-        <span class="marquee-item" aria-hidden="true">70% OFF  •  ₹229 → ₹69 ONLY  •  INSTANT SKILL.MD  •  ONE-TIME PAYMENT</span>
-        <span class="marquee-item" aria-hidden="true">70% OFF  •  ₹229 → ₹69 ONLY  •  INSTANT SKILL.MD  •  ONE-TIME PAYMENT</span>
-      </div>
-    </div>
+  <div class="ann">70% OFF • ₹229 → ₹69 ONLY • INSTANT SKILL.MD DOWNLOAD</div>
 
-    <!-- Sticky Header -->
-    <header class="site-header">
-      <div class="header-inner">
-        <a href="index.html" aria-label="FRAMECRAFT Home" class="brand-link">
-          <span class="brand-mark">
-            <span class="brand-f" aria-hidden="true">F</span>
-            <span class="brand-wordmark">
-              <span class="text-light">FRAME</span><span class="text-red">CRAFT</span>
-            </span>
-          </span>
-        </a>
+  <div class="hdr-wrap">
+    <header class="hdr">
+      <nav aria-label="Primary" class="hdr__nav">
+        <a href="index.html" class="nav-pill">Home</a>
+        <a href="science-shorts.html" class="nav-pill is-active">Science Shorts</a>
+        <a href="animation-bundle.html" class="nav-pill">3D Animation</a>
+      </nav>
+      <a href="index.html" class="mobile-menu-link">← All</a>
 
-        <nav aria-label="Primary" class="main-nav">
-          <a href="index.html" class="nav-link">All Skills</a>
-          <a href="science-shorts.html" class="nav-link is-active">Science Shorts</a>
-          <a href="animation-bundle.html" class="nav-link">3D Animation</a>
-        </nav>
+      <a href="index.html" class="logo" aria-label="FRAMECRAFT Home">
+        <span class="brand-f" aria-hidden="true">F</span>
+        <span class="brand-wordmark">FRAMECRAFT</span>
+      </a>
 
-        <button type="button" class="header-cta open-checkout-btn" id="header-buy-btn" data-product="science-shorts">
-          BUY — ₹69
+      <div class="hdr__acts">
+        <button type="button" class="ic-btn open-checkout-btn" id="header-buy-btn" data-product="science-shorts">
+          Buy — ₹69
         </button>
       </div>
     </header>
-
-    <!-- Main Content -->
-    <main id="top" class="main-container">
-      <!-- Hero Section -->
-      <section class="hero-section">
-        <div class="breadcrumb-row">
-          <a href="index.html" class="breadcrumb-link">← All Skills</a>
-          <span class="breadcrumb-sep">/</span>
-          <span class="breadcrumb-current">Science Shorts</span>
-        </div>
-
-        <h1 class="hero-title">
-          MAKE VIRAL <span class="text-red">3D</span> SCIENCE SHORTS.
-        </h1>
-
-        <div class="hero-banner-wrap">
-          <div class="hero-banner-aspect">
-            <img
-              src="assets/hero-banner.png"
-              alt="3D Science Shorts Skill Banner"
-              class="hero-banner-img"
-            />
-          </div>
-        </div>
-
-        <div class="hero-price-bar">
-          <div class="hero-price-left">
-            <span class="hero-price-now">₹69</span>
-            <span class="price-strike hero-price-was">₹229</span>
-            <span class="save-badge">SAVE 70% TODAY</span>
-          </div>
-          <button type="button" class="hero-cta open-checkout-btn" id="hero-buy-btn" data-product="science-shorts">
-            BUY &amp; DOWNLOAD — ₹69
-          </button>
-        </div>
-      </section>
-
-      <!-- Sample Videos Section -->
-      <section id="samples" class="samples-section reveal is-visible">
-        <div class="samples-header">
-          <h2 class="section-heading">
-            SAMPLE <span class="text-red">VIDEOS</span>
-          </h2>
-          <p class="samples-meta">MUTED AUTO-LOOP • 9:16</p>
-        </div>
-
-        <div class="samples-grid">
-          <article class="sample-card">
-            <div class="sample-frame">
-              <video
-                src="videos/sample-1.mp4"
-                autoplay
-                muted
-                loop
-                playsinline
-                preload="auto"
-                disablepictureinpicture
-                class="sample-video"
-                aria-label="Why We Actually Die? sample video"
-              ></video>
-            </div>
-            <div class="sample-caption">
-              <h3 class="sample-title">Why We Actually Die?</h3>
-              <span class="sample-index">01</span>
-            </div>
-          </article>
-
-          <article class="sample-card">
-            <div class="sample-frame">
-              <video
-                src="videos/sample-2.mp4"
-                autoplay
-                muted
-                loop
-                playsinline
-                preload="auto"
-                disablepictureinpicture
-                class="sample-video"
-                aria-label="Indian Immunity sample video"
-              ></video>
-            </div>
-            <div class="sample-caption">
-              <h3 class="sample-title">Indian Immunity</h3>
-              <span class="sample-index">02</span>
-            </div>
-          </article>
-
-          <article class="sample-card">
-            <div class="sample-frame">
-              <video
-                src="videos/sample-3.mp4"
-                autoplay
-                muted
-                loop
-                playsinline
-                preload="auto"
-                disablepictureinpicture
-                class="sample-video"
-                aria-label="Water After Eating? sample video"
-              ></video>
-            </div>
-            <div class="sample-caption">
-              <h3 class="sample-title">Water After Eating?</h3>
-              <span class="sample-index">03</span>
-            </div>
-          </article>
-        </div>
-      </section>
-
-      <!-- Steps Section -->
-      <section id="steps" class="steps-section reveal is-visible">
-        <div class="steps-grid">
-          <div class="step-card">
-            <span class="step-num">01</span>
-            <h3 class="step-title">Setup</h3>
-            <p class="step-desc">Format, length &amp; topic count.</p>
-          </div>
-          <div class="step-card">
-            <span class="step-num">02</span>
-            <h3 class="step-title">Script</h3>
-            <p class="step-desc">Clean Hindi narration &amp; facts.</p>
-          </div>
-          <div class="step-card">
-            <span class="step-num">03</span>
-            <h3 class="step-title">Visuals</h3>
-            <p class="step-desc">Layered props &amp; color system.</p>
-          </div>
-          <div class="step-card">
-            <span class="step-num">04</span>
-            <h3 class="step-title">Export</h3>
-            <p class="step-desc">Synced SFX &amp; MP4 check.</p>
-          </div>
-        </div>
-      </section>
-
-      <!-- Pricing Section -->
-      <section id="pricing" class="pricing-section reveal is-visible">
-        <div class="pricing-box">
-          <p class="pricing-eyebrow">70% OFF • ONE-TIME</p>
-          <div class="pricing-amounts">
-            <span class="pricing-now">₹69</span>
-            <span class="price-strike pricing-was">₹229</span>
-          </div>
-          <button type="button" class="pricing-cta open-checkout-btn" id="pricing-buy-btn" data-product="science-shorts">
-            GET SKILL.MD — ₹69
-          </button>
-          <a href="animation-bundle.html" class="cross-sell-link">
-            Also check: LWR 3D Animation Bundle (₹39) →
-          </a>
-        </div>
-      </section>
-    </main>
-
-    <!-- Footer -->
-    <footer class="site-footer">
-      <div class="footer-inner">
-        <div class="footer-left">
-          <span class="brand-mark brand-mark-sm">
-            <span class="brand-f brand-f-sm" aria-hidden="true">F</span>
-            <span class="brand-wordmark brand-wordmark-sm">
-              <span class="text-light">FRAME</span><span class="text-red">CRAFT</span>
-            </span>
-          </span>
-          <a
-            href="https://instagram.com/framecraft.skill"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="footer-ig-link"
-          >
-            @framecraft.skill
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon-arrow" aria-hidden="true">
-              <path d="M7 7h10v10"></path>
-              <path d="M7 17 17 7"></path>
-            </svg>
-          </a>
-        </div>
-        <p class="footer-copy">© 2026 FrameCraft</p>
-      </div>
-    </footer>
   </div>
+
+  <section class="hero">
+    <div class="wrap hero__in">
+      <div class="breadcrumb-pill">
+        <a href="index.html">All Skills</a>
+        <span>/</span>
+        <span>3D Science Shorts</span>
+      </div>
+
+      <h1 class="h-xl">Make viral 3D science shorts.</h1>
+      <p class="lead">Reusable SKILL.md workflow, Hindi scripts &amp; Flow AI prompts.</p>
+
+      <div class="hero-media-card">
+        <div class="hero-media-inner">
+          <img src="assets/hero-banner.png" alt="3D Science Shorts Skill Banner" class="hero-media-img" />
+        </div>
+      </div>
+
+      <div class="hero-cta-row">
+        <button type="button" class="btn-ticket open-checkout-btn" id="hero-buy-btn" data-product="science-shorts">
+          <span class="btn-ticket__label">
+            <span>Buy &amp; Download — ₹69</span>
+            <span class="btn-ticket__was">₹229</span>
+          </span>
+          <span class="btn-ticket__stub" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </span>
+        </button>
+      </div>
+    </div>
+
+    <div class="waves" aria-hidden="true">
+      <div class="wave-layer wave-layer--1"></div>
+      <div class="wave-layer wave-layer--2"></div>
+      <div class="wave-layer wave-layer--3"></div>
+    </div>
+  </section>
+
+  <main class="wrap wall">
+    <section id="samples" class="cat">
+      <div class="cat__top">
+        <h2 class="cat__h">Sample Videos</h2>
+      </div>
+
+      <div class="grid grid--3">
+        <article class="card">
+          <div class="card__img">
+            <div class="card__img-box card__img-box--tall">
+              <video src="videos/sample-1.mp4" autoplay muted loop playsinline preload="auto" disablepictureinpicture class="sample-video" aria-label="Why We Actually Die? sample video"></video>
+            </div>
+          </div>
+          <div class="card__txt">
+            <h3 class="card__t">Why We Actually Die?</h3>
+            <p class="card__s">9:16 muted auto-loop • 01</p>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card__img">
+            <div class="card__img-box card__img-box--tall">
+              <video src="videos/sample-2.mp4" autoplay muted loop playsinline preload="auto" disablepictureinpicture class="sample-video" aria-label="Indian Immunity sample video"></video>
+            </div>
+          </div>
+          <div class="card__txt">
+            <h3 class="card__t">Indian Immunity</h3>
+            <p class="card__s">9:16 muted auto-loop • 02</p>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card__img">
+            <div class="card__img-box card__img-box--tall">
+              <video src="videos/sample-3.mp4" autoplay muted loop playsinline preload="auto" disablepictureinpicture class="sample-video" aria-label="Water After Eating? sample video"></video>
+            </div>
+          </div>
+          <div class="card__txt">
+            <h3 class="card__t">Water After Eating?</h3>
+            <p class="card__s">9:16 muted auto-loop • 03</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="steps" class="cat">
+      <h2 class="cat__h h-mid">Four quick steps</h2>
+
+      <div class="steps">
+        <div class="step">
+          <div class="step__i">01</div>
+          <div>
+            <h3>Setup</h3>
+            <p>Format, length &amp; topic count.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step__i">02</div>
+          <div>
+            <h3>Script</h3>
+            <p>Clean Hindi narration &amp; facts.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step__i">03</div>
+          <div>
+            <h3>Visuals</h3>
+            <p>Layered props &amp; color system.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step__i">04</div>
+          <div>
+            <h3>Export</h3>
+            <p>Synced SFX &amp; MP4 check.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-cta-row">
+        <button type="button" class="btn-ticket open-checkout-btn" id="pricing-buy-btn" data-product="science-shorts">
+          <span class="btn-ticket__label">
+            <span>Get SKILL.MD — ₹69</span>
+            <span class="btn-ticket__was">₹229</span>
+          </span>
+          <span class="btn-ticket__stub" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <div class="waves waves--ftr" aria-hidden="true">
+    <div class="wave-layer wave-layer--1"></div>
+    <div class="wave-layer wave-layer--2"></div>
+    <div class="wave-layer wave-layer--3"></div>
+  </div>
+
+  <footer class="ftr">
+    <div class="wrap ftr__in">
+      <div class="ftr__cols">
+        <div class="ftr__brand">
+          <a href="index.html" class="logo">
+            <span class="brand-f" aria-hidden="true">F</span>
+            <span class="brand-wordmark">FRAMECRAFT</span>
+          </a>
+          <p class="ftr__tag">Good tools, small prices, no waiting.</p>
+          <div class="ftr__social">
+            <a href="https://instagram.com/framecraft.skill" target="_blank" rel="noopener noreferrer" class="ftr__social-btn" aria-label="Instagram">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <div>
+          <h4>Skill Pages</h4>
+          <ul class="ftr__list">
+            <li><a href="science-shorts.html">3D Science Shorts — ₹69</a></li>
+            <li><a href="animation-bundle.html">LWR 3D Animation Bundle — ₹39</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4>Delivery</h4>
+          <ul class="ftr__list">
+            <li>Instant UPI Verification</li>
+            <li>Google Drive Download</li>
+            <li>@framecraft.skill</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="ftr__end">© 2026 FrameCraft. All rights reserved.</div>
+    </div>
+  </footer>
 
   <script src="app.js"></script>
 </body>
